@@ -1,0 +1,766 @@
+﻿@model ExamViewModel
+
+@{
+    ViewData["Title"] = "Create Exam";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #818cf8;
+        --success: #10b981;
+        --success-light: #34d399;
+        --danger: #ef4444;
+        --danger-light: #f87171;
+        --warning: #f59e0b;
+        --warning-light: #fbbf24;
+        --info: #06b6d4;
+        --info-light: #22d3ee;
+        --background: #0f172a;
+        --card-bg: rgba(255, 255, 255, 0.95);
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --border: #e2e8f0;
+        --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        --glass-bg: rgba(255, 255, 255, 0.25);
+        --glass-border: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        padding: 2rem 0;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .animated-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.6;
+    }
+
+    .bg-particle {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 6s infinite ease-in-out;
+    }
+
+    /* Premium Header */
+    .premium-header {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        margin: 2rem auto;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        max-width: 900px;
+    }
+
+        .premium-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .premium-header:hover::before {
+            left: 100%;
+        }
+
+        .premium-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .premium-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+    /* Course Info Card */
+    .course-info-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin: 1rem auto 2rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+        max-width: 900px;
+    }
+
+    .course-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+
+    .course-details h4 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.3rem;
+    }
+
+    .course-details p {
+        margin: 0.3rem 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    /* Premium Form Container */
+    .premium-form-container {
+        background: var(--card-bg);
+        border-radius: 25px;
+        padding: 3rem;
+        box-shadow: var(--shadow-xl);
+        margin: 2rem auto;
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+        max-width: 900px;
+    }
+
+        .premium-form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+    /* Premium Form Elements */
+    .premium-form-group {
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .premium-label {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+        position: relative;
+        padding-left: 0.5rem;
+    }
+
+        .premium-label::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 70%;
+            background: linear-gradient(var(--primary), var(--primary-light));
+            border-radius: 3px;
+        }
+
+    .premium-input {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+        .premium-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .premium-input.is-invalid {
+            border-color: var(--danger);
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.05) 0%, rgba(239, 68, 68, 0.02) 100%);
+        }
+
+    .premium-select {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        background: white;
+        transition: all 0.3s ease;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236366f1' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1.5rem center;
+        background-size: 1rem;
+    }
+
+        .premium-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+    /* Time Input Group */
+    .time-input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .time-input-group .premium-input {
+            padding-right: 4rem;
+        }
+
+    .time-suffix {
+        position: absolute;
+        right: 1.5rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        pointer-events: none;
+    }
+
+    /* Validation Messages */
+    .validation-message {
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        animation: slideInDown 0.3s ease;
+    }
+
+    .text-danger {
+        color: var(--danger) !important;
+    }
+
+    .validation-message.text-danger {
+        background: linear-gradient(90deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    /* Premium Buttons */
+    .premium-btn {
+        padding: 1rem 2.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .premium-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .premium-btn:hover::before {
+            opacity: 1;
+        }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(99, 102, 241, 0.4);
+        }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, var(--text-secondary), #94a3b8);
+        color: white;
+        box-shadow: 0 8px 20px rgba(100, 116, 139, 0.3);
+    }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(100, 116, 139, 0.4);
+        }
+
+    /* Action Buttons Container */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+
+    /* Form Instructions */
+    .form-instructions {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(99, 102, 241, 0.02) 100%);
+        border: 1px solid rgba(99, 102, 241, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+        .form-instructions h5 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-instructions ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .form-instructions li {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+    /* Animations */
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        25% {
+            transform: translateY(-20px) translateX(10px);
+        }
+
+        50% {
+            transform: translateY(-40px) translateX(-10px);
+        }
+
+        75% {
+            transform: translateY(-20px) translateX(-10px);
+        }
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .premium-header h1 {
+            font-size: 2rem;
+        }
+
+        .premium-form-container {
+            padding: 2rem;
+            margin: 1rem;
+        }
+
+        .course-info-card {
+            flex-direction: column;
+            text-align: center;
+            padding: 1.5rem 1rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .premium-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<!-- Animated Background -->
+<div class="animated-bg" id="animatedBg"></div>
+
+<div class="container-fluid px-4 px-md-5">
+    <!-- Premium Header -->
+    <div class="premium-header">
+        <i class="bi bi-file-text mb-3" style="font-size: 4rem; opacity: 0.9;"></i>
+        <h1>Create New Exam</h1>
+        <p>Define exam metadata and settings for your course</p>
+        @if (isAdmin)
+        {
+            <span class="badge bg-gradient-primary px-3 py-2 rounded-pill">
+                <i class="bi bi-shield-check me-2"></i>Administrator Mode
+            </span>
+        }
+    </div>
+
+    <!-- Course Information Card -->
+    <div class="course-info-card">
+        <div class="course-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <div class="course-details">
+            <h4>@Model.Course?.Name</h4>
+            <p>
+                <i class="bi bi-info-circle me-1"></i>
+                Creating exam for: @Model.Course?.Name
+                @if (Model.teacherId > 0)
+                {
+                    <span> • Teacher ID: @Model.teacherId</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Premium Form Container -->
+    <div class="premium-form-container">
+        <form asp-action="Create" method="post" id="examForm">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="CourseId" value="@Model.Course?.Id" />
+            <input type="hidden" asp-for="teacherId" value="@Model.teacherId" />
+
+            <!-- Form Instructions -->
+            <div class="form-instructions">
+                <h5><i class="bi bi-info-circle-fill"></i> Exam Setup Guidelines</h5>
+                <ul>
+                    <li>Provide a clear and descriptive exam title</li>
+                    <li>Set appropriate time limit based on exam complexity</li>
+                    <li>All fields are required for proper exam creation</li>
+                    <li>Review all information before submission</li>
+                </ul>
+            </div>
+
+            <!-- Exam Title -->
+            <div class="premium-form-group">
+                <label class="premium-label" asp-for="Title">
+                    <i class="bi bi-card-heading me-2"></i>Exam Title
+                </label>
+                <input asp-for="Title" class="premium-input"
+                       placeholder="Enter exam title (e.g., 'Midterm Mathematics Assessment')"
+                       autocomplete="off" />
+                <span asp-validation-for="Title" class="validation-message text-danger"></span>
+            </div>
+
+            <!-- Duration (Time) -->
+            <div class="premium-form-group">
+                <label class="premium-label" asp-for="Time">
+                    <i class="bi bi-clock me-2"></i>Exam Duration
+                </label>
+                <div class="time-input-group">
+                    <input asp-for="Time" class="premium-input"
+                           type="number"
+                           min="15"
+                           max="300"
+                           placeholder="Enter duration in minutes"
+                           oninput="updateTimePreview(this.value)" />
+                    <span class="time-suffix">minutes</span>
+                </div>
+                <div id="timePreview" class="mt-2 text-muted" style="font-size: 0.9rem;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <span id="timeText">Duration: -- hours -- minutes</span>
+                </div>
+                <span asp-validation-for="Time" class="validation-message text-danger"></span>
+            </div>
+
+            <!-- Course Information (Read-only) -->
+            <div class="premium-form-group">
+                <label class="premium-label">
+                    <i class="bi bi-journal-text me-2"></i>Associated Course
+                </label>
+                <div class="premium-input" style="background-color: #f8fafc; cursor: not-allowed;">
+                    @Model.Course?.Name
+                </div>
+                <small class="text-muted mt-1 d-block">
+                    <i class="bi bi-lock me-1"></i>Course selection is fixed for this exam
+                </small>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a asp-action="Index" class="premium-btn btn-secondary" id="cancelBtn">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="premium-btn btn-primary" id="submitBtn">
+                    <i class="bi bi-plus-circle"></i>
+                    Create Exam
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.13/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Create animated background particles
+            function createBackgroundParticles() {
+                const container = $('#animatedBg');
+                const particleCount = 12;
+
+                container.empty();
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = $('<div class="bg-particle"></div>');
+                    const size = Math.random() * 80 + 40;
+                    const posX = Math.random() * 100;
+                    const posY = Math.random() * 100;
+                    const delay = Math.random() * 6;
+                    const duration = Math.random() * 8 + 4;
+
+                    particle.css({
+                        width: `${size}px`,
+                        height: `${size}px`,
+                        left: `${posX}%`,
+                        top: `${posY}%`,
+                        animationDelay: `${delay}s`,
+                        animationDuration: `${duration}s`
+                    });
+
+                    container.append(particle);
+                }
+            }
+
+            createBackgroundParticles();
+
+            // Initialize Toast
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true,
+                background: 'linear-gradient(135deg, var(--primary), var(--primary-light))',
+                color: 'white',
+                iconColor: 'white',
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+
+            // Time preview function
+            function updateTimePreview(minutes) {
+                const timeValue = parseInt(minutes) || 0;
+                const hours = Math.floor(timeValue / 60);
+                const mins = timeValue % 60;
+
+                let timeText = '';
+                if (hours > 0 && mins > 0) {
+                    timeText = `Duration: ${hours} hour${hours > 1 ? 's' : ''} ${mins} minute${mins > 1 ? 's' : ''}`;
+                } else if (hours > 0) {
+                    timeText = `Duration: ${hours} hour${hours > 1 ? 's' : ''}`;
+                } else if (mins > 0) {
+                    timeText = `Duration: ${mins} minute${mins > 1 ? 's' : ''}`;
+                } else {
+                    timeText = 'Duration: -- hours -- minutes';
+                }
+
+                $('#timeText').text(timeText);
+            }
+
+            // Initialize time preview
+            updateTimePreview($('#Time').val());
+
+            // Form submission handling
+            $('#examForm').on('submit', function (e) {
+                const $form = $(this);
+                const $submitBtn = $('#submitBtn');
+                const originalText = $submitBtn.html();
+
+                // Check validation
+                if (!$form.valid()) {
+                    // Add shake animation to invalid fields
+                    $('.input-validation-error').each(function () {
+                        $(this).addClass('shake-animation');
+                        setTimeout(() => $(this).removeClass('shake-animation'), 300);
+                    });
+                    return;
+                }
+
+                // Disable button and show loading
+                $submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span> Creating...');
+            });
+
+            // Cancel button confirmation
+            $('#cancelBtn').on('click', function (e) {
+                e.preventDefault();
+                const url = $(this).attr('href');
+
+                Swal.fire({
+                    title: 'Cancel Exam Creation?',
+                    text: 'Any unsaved changes will be lost.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: 'var(--danger)',
+                    cancelButtonColor: 'var(--text-secondary)',
+                    confirmButtonText: 'Yes, Cancel',
+                    cancelButtonText: 'Continue Editing',
+                    background: 'var(--card-bg)',
+                    color: 'var(--text-primary)',
+                    backdrop: 'rgba(0,0,0,0.4)'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = url;
+                    }
+                });
+            });
+
+            // Input focus effects
+            $('.premium-input, .premium-select').on('focus', function () {
+                $(this).parent().addClass('focused');
+            }).on('blur', function () {
+                $(this).parent().removeClass('focused');
+            });
+
+            // Add shake animation style
+            $('<style>').text(`
+                .shake-animation {
+                    animation: shake 0.3s ease-in-out;
+                }
+                @@keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-5px); }
+                    75% { transform: translateX(5px); }
+                }
+            `).appendTo('head');
+
+            // Character counter for title
+            $('#Title').on('input', function () {
+                const length = $(this).val().length;
+                const $counter = $('#titleCounter');
+
+                if (!$counter.length) {
+                    $(this).after('<div id="titleCounter" class="mt-1 text-muted" style="font-size: 0.85rem;"></div>');
+                }
+
+                $('#titleCounter').html(`<i class="bi bi-text-left me-1"></i>${length} characters`);
+
+                if (length > 100) {
+                    $('#titleCounter').addClass('text-warning');
+                } else {
+                    $('#titleCounter').removeClass('text-warning');
+                }
+            });
+
+            // Keyboard shortcuts
+            $(document).on('keydown', function (e) {
+                // Ctrl/Cmd + S to save
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    $('#submitBtn').click();
+                }
+                // Escape to cancel
+                if (e.key === 'Escape') {
+                    $('#cancelBtn').click();
+                }
+            });
+
+            // Show success message if redirected from successful creation
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('created') === 'true') {
+                Toast.fire({
+                    icon: 'success',
+                    title: 'Exam created successfully!'
+                });
+            }
+        });
+    </script>
+}

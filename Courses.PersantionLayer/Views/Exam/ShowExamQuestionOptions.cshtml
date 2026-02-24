@@ -1,0 +1,1433 @@
+﻿@model ExamQuestionViewModel
+
+@{
+    ViewData["Title"] = "Question Manager";
+    var allQuestions = ViewBag.Questions as List<Question> ?? new List<Question>();
+    var mcqQuestions = allQuestions.Where(q => q.Type == "MCQ").ToList();
+    var tfQuestions = allQuestions.Where(q => q.Type == "TF").ToList();
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #818cf8;
+        --success: #10b981;
+        --success-dark: #059669;
+        --success-light: #34d399;
+        --warning: #f59e0b;
+        --warning-dark: #d97706;
+        --warning-light: #fbbf24;
+        --danger: #ef4444;
+        --danger-light: #f87171;
+        --info: #06b6d4;
+        --info-light: #22d3ee;
+        --purple: #8b5cf6;
+        --purple-dark: #7c3aed;
+        --pink: #ec4899;
+        --pink-dark: #db2777;
+        --background: #faf8ff;
+        --card-bg: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --text-light: #94a3b8;
+        --border: #e9d5ff;
+        --shadow-sm: 0 1px 3px 0 rgb(139 92 246 / 0.1);
+        --shadow-md: 0 4px 6px -1px rgb(139 92 246 / 0.15);
+        --shadow-lg: 0 10px 15px -3px rgb(139 92 246 / 0.2);
+        --shadow-xl: 0 20px 25px -5px rgb(139 92 246 / 0.25);
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        padding-bottom: 40px;
+    }
+
+    /* MAIN CONTAINER */
+    .main-container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        padding: 2.5rem;
+        margin: 2rem auto;
+        box-shadow: var(--shadow-xl);
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.3; }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2rem;
+        align-items: center;
+    }
+
+    .hero-title h1 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        line-height: 1.2;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .hero-title p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .exam-badge {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        display: inline-block;
+        margin-left: 0.5rem;
+    }
+
+    .hero-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        min-width: 300px;
+    }
+
+    /* Content Wrapper */
+    .content-wrapper {
+        background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+        border-radius: 24px 24px 0 0;
+        padding: 2.5rem;
+        box-shadow: 0 -20px 60px rgba(139, 92, 246, 0.3);
+        margin-top: 1rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, var(--card-color-1), var(--card-color-2));
+        border-radius: 20px;
+        padding: 1.75rem;
+        color: white;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .stat-card.mcq {
+            --card-color-1: #6366f1;
+            --card-color-2: #4f46e5;
+        }
+
+        .stat-card.tf {
+            --card-color-1: #8b5cf6;
+            --card-color-2: #7c3aed;
+        }
+
+        .stat-card.total {
+            --card-color-1: #06b6d4;
+            --card-color-2: #0891b2;
+        }
+
+    .stat-card-content {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stat-info h5 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.95;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stat-info h2 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        line-height: 1;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .stat-icon {
+        font-size: 3rem;
+        opacity: 0.3;
+    }
+
+    /* Questions Grid */
+    .questions-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    /* Section Card */
+    .section-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        border: 1px solid rgba(196, 181, 253, 0.4);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 600px;
+    }
+
+        .section-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+    .section-header {
+        background: linear-gradient(135deg, var(--section-color-1), var(--section-color-2));
+        color: white;
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .section-header.mcq {
+            --section-color-1: #6366f1;
+            --section-color-2: #4f46e5;
+        }
+
+        .section-header.tf {
+            --section-color-1: #10b981;
+            --section-color-2: #059669;
+        }
+
+        .section-header h5 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+    .section-count {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.4rem 1.2rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .section-body {
+        padding: 1.5rem;
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Questions List */
+    .questions-list {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 8px;
+    }
+
+        .questions-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .questions-list::-webkit-scrollbar-track {
+            background: rgba(196, 181, 253, 0.1);
+            border-radius: 10px;
+        }
+
+        .questions-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+    /* Question Item */
+    .question-item {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .question-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.15);
+        }
+
+    .question-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .question-text {
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.5;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+        .question-text i {
+            color: var(--warning);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 0.2rem;
+        }
+
+    .question-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+    }
+
+    .action-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 1rem;
+    }
+
+        .action-icon:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .action-icon.delete:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+    /* Options Grid */
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin: 1rem 0;
+    }
+
+    .option-item {
+        background: rgba(237, 233, 254, 0.6);
+        border: 2px solid rgba(167, 139, 250, 0.3);
+        border-radius: 12px;
+        padding: 0.75rem;
+        font-size: 0.9rem;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .option-item.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .option-item .option-letter {
+            font-weight: 800;
+            color: var(--primary);
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .option-item .correct-icon {
+            color: var(--success);
+            font-size: 1rem;
+        }
+
+    /* TF Answer Display */
+    .tf-answer {
+        margin: 1rem 0;
+    }
+
+    .tf-card {
+        background: linear-gradient(135deg, var(--tf-color-1), var(--tf-color-2));
+        border-radius: 14px;
+        padding: 1.25rem;
+        color: white;
+        text-align: center;
+    }
+
+        .tf-card.true {
+            --tf-color-1: #10b981;
+            --tf-color-2: #059669;
+        }
+
+        .tf-card.false {
+            --tf-color-1: #ef4444;
+            --tf-color-2: #dc2626;
+        }
+
+        .tf-card i {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tf-card h3 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin: 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .tf-card p {
+            opacity: 0.9;
+            font-weight: 500;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+    /* Question Footer */
+    .question-footer {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(167, 139, 250, 0.2);
+    }
+
+    .points-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, var(--warning), var(--warning-dark));
+        color: white;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1.5rem;
+        text-align: center;
+        border-radius: 16px;
+        background: rgba(237, 233, 254, 0.5);
+        border: 2px dashed rgba(167, 139, 250, 0.3);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        color: var(--purple);
+        opacity: 0.4;
+        margin-bottom: 1rem;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .empty-state h4 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+        width: 100%;
+    }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+            .action-btn.primary:hover {
+                background: linear-gradient(135deg, var(--primary-dark), #3730a3);
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+        }
+
+            .action-btn.success:hover {
+                background: linear-gradient(135deg, var(--success-dark), #047857);
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+
+
+  
+
+    .create-options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    /* MODALS - FIXED FLOATING ELEMENTS */
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--modal-color-1), var(--modal-color-2));
+        color: white;
+        border: none;
+        padding: 1.75rem 2rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .modal-header.tf-modal {
+            --modal-color-1: var(--success);
+            --modal-color-2: var(--success-dark);
+        }
+
+        .modal-header.mcq-modal {
+            --modal-color-1: var(--primary);
+            --modal-color-2: var(--primary-dark);
+        }
+
+        .modal-header h4 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+        }
+
+    .modal-body {
+        padding: 2rem;
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .form-group-modal {
+        margin-bottom: 1.75rem;
+    }
+
+    .form-label-modal {
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 1.05rem;
+    }
+
+        .form-label-modal i {
+            color: var(--primary);
+        }
+
+    .form-control-modal {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: white;
+        color: var(--text-primary);
+        width: 100%;
+    }
+
+        .form-control-modal:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+    .options-grid-modal {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .option-item-modal {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .option-item-modal:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .option-item-modal.selected {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+    .option-header {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .option-letter-badge {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .option-label {
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .option-check {
+        color: #cbd5e1;
+        font-size: 1.25rem;
+    }
+
+        .option-check.selected {
+            color: var(--success);
+        }
+
+    .modal-footer {
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        border: none;
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    /* Delete Modal */
+    .delete-modal-content {
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .delete-modal-header {
+        background: linear-gradient(135deg, var(--danger), var(--danger-light));
+        padding: 2rem;
+        text-align: center;
+        border: none;
+    }
+
+    .delete-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+        .delete-icon-wrapper i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+    .delete-modal-body {
+        padding: 2rem;
+        text-align: center;
+        background: white;
+    }
+
+        .delete-modal-body h5 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .delete-modal-body p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+    .delete-modal-footer {
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        background: white;
+        border: none;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1200px) {
+        .main-container {
+            max-width: 100%;
+            padding: 0 1.5rem;
+        }
+
+        .questions-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .hero-content {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .hero-actions {
+            min-width: 100%;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .options-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .create-options {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .main-container {
+            padding: 0 1rem;
+        }
+
+        .hero-section {
+            padding: 2rem 1.5rem;
+        }
+
+        .hero-title h1 {
+            font-size: 2rem;
+        }
+
+        .hero-title p {
+            font-size: 1rem;
+        }
+
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-body {
+            padding: 1.25rem;
+        }
+
+        .options-grid-modal {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .hero-title h1 {
+            font-size: 1.75rem;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .question-header {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .question-actions {
+            justify-content: flex-end;
+        }
+
+        .modal-header h4 {
+            font-size: 1.3rem;
+        }
+
+        .form-control-modal {
+            padding: 0.75rem;
+        }
+    }
+</style>
+
+<div class="main-container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <div class="hero-title">
+                <h1>
+                    <i class="bi bi-question-circle-fill"></i>
+                    Question Manager
+                </h1>
+                <p>
+                    <i class="bi bi-mortarboard-fill"></i>
+                    Managing questions for: <span class="exam-badge">@Model.ExamName</span>
+                </p>
+            </div>
+            
+            <div class="hero-actions">
+                <button class="action-btn primary" data-bs-toggle="modal" data-bs-target="#mcqModal">
+                    <i class="bi bi-plus-circle"></i>
+                    Create MCQ
+                </button>
+                <button class="action-btn success" data-bs-toggle="modal" data-bs-target="#trueFalseModal">
+                    <i class="bi bi-plus-circle"></i>
+                    Create True/False
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card mcq">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h5>
+                            <i class="bi bi-list-check"></i>
+                            MCQ Questions
+                        </h5>
+                        <h2>@mcqQuestions.Count</h2>
+                    </div>
+                    <i class="bi bi-card-checklist stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="stat-card tf">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h5>
+                            <i class="bi bi-toggle-on"></i>
+                            True/False Questions
+                        </h5>
+                        <h2>@tfQuestions.Count</h2>
+                    </div>
+                    <i class="bi bi-check2-square stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="stat-card total">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h5>
+                            <i class="bi bi-collection"></i>
+                            Total Questions
+                        </h5>
+                        <h2>@allQuestions.Count</h2>
+                    </div>
+                    <i class="bi bi-question-diamond stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Questions Grid -->
+        <div class="questions-container">
+            <!-- MCQ Questions Section -->
+            <div class="section-card">
+                <div class="section-header mcq">
+                    <h5>
+                        <i class="bi bi-list-check"></i>
+                        Multiple Choice Questions
+                    </h5>
+                    <span class="section-count">@mcqQuestions.Count</span>
+                </div>
+                <div class="section-body">
+                    @if (mcqQuestions.Any())
+                    {
+                        <div class="questions-list">
+                            @foreach (var q in mcqQuestions)
+                            {
+                                <div class="question-item">
+                                    <div class="question-header">
+                                        <div class="question-text">
+                                            <i class="bi bi-question-circle"></i>
+                                            <span>@q.Body</span>
+                                        </div>
+                                        <div class="question-actions">
+                                            <a asp-controller="Question" asp-action="Edit" asp-route-id="@q.Id"
+                                               class="action-icon" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="#" class="action-icon delete delete-btn"
+                                               data-bs-toggle="modal" data-id="@q.Id" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    @if (q.AnswerList != null && q.AnswerList.Any())
+                                    {
+                                        <div class="options-grid">
+                                            @{
+                                                int optionIndex = 0;
+                                            }
+                                            @foreach (var answer in q.AnswerList)
+                                            {
+                                                var isCorrect = string.Equals(answer.Text, q.RightAnswer, StringComparison.OrdinalIgnoreCase);
+                                                <div class="option-item @(isCorrect ? "correct" : "")">
+                                                    <span class="option-letter">@((char)('A' + optionIndex))</span>
+                                                    <span>@answer.Text</span>
+                                                    @if (isCorrect)
+                                                    {
+                                                        <i class="bi bi-check-circle-fill correct-icon"></i>
+                                                    }
+                                                </div>
+                                                optionIndex++;
+                                            }
+                                        </div>
+                                    }
+
+                                    <div class="question-footer">
+                                        <span class="points-badge">
+                                            <i class="bi bi-award"></i> @q.Mark Points
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="bi bi-list-ul empty-icon"></i>
+                            <h4>No MCQ Questions Yet</h4>
+                            <p>Start by creating your first multiple choice question</p>
+                            <button class="action-btn primary" data-bs-toggle="modal" data-bs-target="#mcqModal">
+                                <i class="bi bi-plus-circle"></i>
+                                Create MCQ Question
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- True/False Questions Section -->
+            <div class="section-card">
+                <div class="section-header tf">
+                    <h5>
+                        <i class="bi bi-toggle-on"></i>
+                        True/False Questions
+                    </h5>
+                    <span class="section-count">@tfQuestions.Count</span>
+                </div>
+                <div class="section-body">
+                    @if (tfQuestions.Any())
+                    {
+                        <div class="questions-list">
+                            @foreach (var q in tfQuestions)
+                            {
+                                var isTrue = string.Equals(q.RightAnswer, "True", StringComparison.OrdinalIgnoreCase);
+                                <div class="question-item">
+                                    <div class="question-header">
+                                        <div class="question-text">
+                                            <i class="bi bi-question-circle"></i>
+                                            <span>@q.Body</span>
+                                        </div>
+                                        <div class="question-actions">
+                                            <a asp-controller="Question" asp-action="Edit" asp-route-id="@q.Id"
+                                               class="action-icon" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="#" class="action-icon delete delete-btn"
+                                               data-bs-toggle="modal" data-id="@q.Id" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <div class="tf-answer">
+                                        <div class="tf-card @(isTrue ? "true" : "false")">
+                                            <i class="bi bi-@(isTrue ? "check" : "x")-circle-fill"></i>
+                                            <h3>@(isTrue ? "TRUE" : "FALSE")</h3>
+                                            <p>Correct Answer</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-footer">
+                                        <span class="points-badge">
+                                            <i class="bi bi-award"></i> @q.Mark Points
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="bi bi-toggle-off empty-icon"></i>
+                            <h4>No True/False Questions Yet</h4>
+                            <p>Start by creating your first true/false question</p>
+                            <button class="action-btn success" data-bs-toggle="modal" data-bs-target="#trueFalseModal">
+                                <i class="bi bi-plus-circle"></i>
+                                Create True/False Question
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+</div>
+
+<!-- True/False Modal -->
+<div class="modal fade" id="trueFalseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header tf-modal">
+                <h4>
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Create True/False Question
+                </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Question" asp-action="Create" method="post">
+                <div class="modal-body">
+                    <input type="hidden" asp-for="ExamId" />
+                    <input type="hidden" asp-for="ExamName" />
+
+                    <div class="form-group-modal">
+                        <label asp-for="Body" class="form-label-modal">
+                            <i class="bi bi-chat-quote-fill"></i>
+                            Question Text
+                        </label>
+                        <textarea asp-for="Body" class="form-control-modal" rows="3"
+                                  placeholder="Enter your True/False question here..."></textarea>
+                        <span asp-validation-for="Body" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label asp-for="Mark" class="form-label-modal">
+                            <i class="bi bi-award-fill"></i>
+                            Points Value
+                        </label>
+                        <input asp-for="Mark" type="number" class="form-control-modal"
+                               min="1" max="100" placeholder="Enter points (1-100)" />
+                        <span asp-validation-for="Mark" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label class="form-label-modal mb-2">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Correct Answer
+                        </label>
+                        <div class="options-grid-modal">
+                            <div class="option-item-modal" onclick="selectTFAnswer('True', this)">
+                                <div class="option-header">
+                                    <div class="option-letter-badge" style="background: linear-gradient(135deg, #10b981, #059669);">
+                                        T
+                                    </div>
+                                    <div class="option-label">True</div>
+                                    <i class="bi bi-circle option-check" id="tf-check-true"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="option-item-modal" onclick="selectTFAnswer('False', this)">
+                                <div class="option-header">
+                                    <div class="option-letter-badge" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                                        F
+                                    </div>
+                                    <div class="option-label">False</div>
+                                    <i class="bi bi-circle option-check" id="tf-check-false"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" asp-for="RightAnswer" id="tf-answer" />
+                        <span asp-validation-for="RightAnswer" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="action-btn" data-bs-dismiss="modal" 
+                            style="background: #e2e8f0; color: #64748b; border: 1px solid #cbd5e1;">
+                        <i class="bi bi-x me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="action-btn success">
+                        <i class="bi bi-check-lg me-2"></i> Save Question
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MCQ Modal -->
+<div class="modal fade" id="mcqModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header mcq-modal">
+                <h4>
+                    <i class="bi bi-plus-square me-2"></i>
+                    Create Multiple Choice Question
+                </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Question" asp-action="Create" method="post">
+                <div class="modal-body">
+                    <input type="hidden" asp-for="ExamId" />
+                    <input type="hidden" asp-for="ExamName" />
+
+                    <div class="form-group-modal">
+                        <label asp-for="Body" class="form-label-modal">
+                            <i class="bi bi-chat-quote-fill"></i>
+                            Question Text
+                        </label>
+                        <textarea asp-for="Body" class="form-control-modal" rows="3"
+                                  placeholder="Enter your multiple choice question here..."></textarea>
+                        <span asp-validation-for="Body" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label asp-for="Mark" class="form-label-modal">
+                            <i class="bi bi-award-fill"></i>
+                            Points Value
+                        </label>
+                        <input asp-for="Mark" type="number" class="form-control-modal"
+                               min="1" max="100" placeholder="Enter points (1-100)" />
+                        <span asp-validation-for="Mark" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label class="form-label-modal mb-2">
+                            <i class="bi bi-list-ul"></i>
+                            Answer Options
+                        </label>
+                        <p class="text-muted mb-3">Enter at least 2 options and select the correct answer</p>
+                        
+                        <div class="options-grid-modal">
+                            @{
+                                if (Model.AnswersList == null)
+                                {
+                                    Model.AnswersList = new List<string>();
+                                }
+                                while (Model.AnswersList.Count < 4)
+                                {
+                                    Model.AnswersList.Add(string.Empty);
+                                }
+                            }
+                            
+                            @for (int i = 0; i < 4; i++)
+                            {
+                                var optionLetter = ((char)('A' + i)).ToString();
+                                <div class="option-item-modal" onclick="selectMCQOption('option-@i', this)">
+                                    <div class="option-header">
+                                        <div class="option-letter-badge">
+                                            @optionLetter
+                                        </div>
+                                        <div class="option-label">Option @optionLetter</div>
+                                        <i class="bi bi-circle option-check" id="mcq-check-@i"></i>
+                                    </div>
+                                    <input type="text"
+                                           asp-for="AnswersList[i]"
+                                           name="AnswersList[@i]"
+                                           id="option-@i"
+                                           class="form-control-modal mt-2"
+                                           placeholder="Enter option @optionLetter..."
+                                           onclick="event.stopPropagation();" />
+                                </div>
+                            }
+                        </div>
+                        <input type="hidden" asp-for="RightAnswer" id="mcq-answer" />
+                        <div class="mt-2">
+                            <span asp-validation-for="RightAnswer" class="text-danger small d-block"></span>
+                            <span asp-validation-for="AnswersList" class="text-danger small d-block"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="action-btn" data-bs-dismiss="modal"
+                            style="background: #e2e8f0; color: #64748b; border: 1px solid #cbd5e1;">
+                        <i class="bi bi-x me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="action-btn primary">
+                        <i class="bi bi-check-lg me-2"></i> Save Question
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content delete-modal-content">
+            <div class="delete-modal-header">
+                <div class="delete-icon-wrapper">
+                    <i class="bi bi-trash-fill"></i>
+                </div>
+            </div>
+            <div class="delete-modal-body">
+                <h5>Confirm Deletion</h5>
+                <p>Are you sure you want to permanently delete this question? This action cannot be undone.</p>
+            </div>
+            <div class="delete-modal-footer">
+                <button type="button" class="action-btn" data-bs-dismiss="modal"
+                        style="background: #e2e8f0; color: #64748b; border: 1px solid #cbd5e1;">
+                    <i class="bi bi-x-lg me-1"></i> Cancel
+                </button>
+                <button id="confirmDeleteBtn" type="button" class="action-btn"
+                        style="background: linear-gradient(135deg, var(--danger), var(--danger-light)); color: white; border: none;">
+                    <i class="bi bi-check-lg me-1"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Delete functionality
+            let selectedId = null;
+            let deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+
+            $('.delete-btn').on('click', function (e) {
+                e.preventDefault();
+                selectedId = $(this).data('id');
+                deleteModal.show();
+            });
+
+            $('#confirmDeleteBtn').on('click', function () {
+                if (!selectedId) return;
+
+                $.ajax({
+                    url: '@Url.Action("ConfirmDelete", "Question")',
+                    type: 'POST',
+                    data: { id: selectedId },
+                    success: function (response) {
+                        deleteModal.hide();
+                        location.reload();
+                    },
+                    error: function (xhr) {
+                        deleteModal.hide();
+                        alert('Error deleting question. Please try again.');
+                    }
+                });
+            });
+
+            // True/False Modal functionality
+            window.selectTFAnswer = function(answer, element) {
+                // Reset all TF options
+                $('.option-item-modal').removeClass('selected');
+                $('.option-item-modal .option-check').removeClass('bi-check-circle-fill').addClass('bi-circle');
+                
+                // Select clicked option
+                $(element).addClass('selected');
+                const checkIcon = $(element).find('.option-check');
+                checkIcon.removeClass('bi-circle').addClass('bi-check-circle-fill');
+                
+                // Set the hidden input value
+                $('#tf-answer').val(answer);
+            };
+
+            // MCQ Modal functionality
+            window.selectMCQOption = function(optionId, element) {
+                const input = document.getElementById(optionId);
+                if (!input.value.trim()) {
+                    input.focus();
+                    return;
+                }
+                
+                // Reset all MCQ options
+                $('.option-item-modal').not(element).removeClass('selected');
+                $('.option-item-modal').not(element).find('.option-check').removeClass('bi-check-circle-fill').addClass('bi-circle');
+                
+                // Select clicked option
+                $(element).addClass('selected');
+                const checkIcon = $(element).find('.option-check');
+                checkIcon.removeClass('bi-circle').addClass('bi-check-circle-fill');
+                
+                // Set the hidden input value
+                $('#mcq-answer').val(input.value);
+            };
+
+            // Form validation for MCQ
+            document.querySelector("#mcqModal form").addEventListener("submit", function(e) {
+                const options = Array.from(document.querySelectorAll("input[id^='option-']"));
+                const filledOptions = options.filter(opt => opt.value.trim() !== "");
+                const selectedAnswer = document.getElementById('mcq-answer').value;
+
+                if (filledOptions.length < 2) {
+                    e.preventDefault();
+                    alert("Please fill at least 2 answer options.");
+                    return false;
+                }
+
+                if (!selectedAnswer.trim()) {
+                    e.preventDefault();
+                    alert("Please select which option is the correct answer.");
+                    return false;
+                }
+            });
+
+            // Form validation for TF
+            document.querySelector("#trueFalseModal form").addEventListener("submit", function(e) {
+                const selectedAnswer = document.getElementById('tf-answer').value;
+
+                if (!selectedAnswer.trim()) {
+                    e.preventDefault();
+                    alert("Please select the correct answer (True or False).");
+                    return false;
+                }
+            });
+
+            // Auto focus first input in modals
+            $('#mcqModal').on('shown.bs.modal', function () {
+                $('#mcqModal textarea').first().focus();
+            });
+
+            $('#trueFalseModal').on('shown.bs.modal', function () {
+                $('#trueFalseModal textarea').first().focus();
+            });
+        });
+    </script>
+}

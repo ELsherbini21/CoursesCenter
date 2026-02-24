@@ -1,0 +1,542 @@
+﻿@model CourseViewModel
+
+@{
+    ViewData["Title"] = "Create Course";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #818cf8;
+        --success: #10b981;
+        --success-dark: #059669;
+        --success-light: #34d399;
+        --danger: #ef4444;
+        --danger-light: #f87171;
+        --info: #06b6d4;
+        --info-light: #22d3ee;
+        --purple: #8b5cf6;
+        --purple-dark: #7c3aed;
+        --pink: #ec4899;
+        --pink-dark: #db2777;
+        --background: #faf8ff;
+        --card-bg: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --text-light: #94a3b8;
+        --border: #e9d5ff;
+        --shadow-sm: 0 1px 3px 0 rgb(139 92 246 / 0.1);
+        --shadow-md: 0 4px 6px -1px rgb(139 92 246 / 0.15);
+        --shadow-lg: 0 10px 15px -3px rgb(139 92 246 / 0.2);
+        --shadow-xl: 0 20px 25px -5px rgb(139 92 246 / 0.25);
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* MAIN CONTAINER */
+    .main-container {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-xl);
+        color: white;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 0.5;
+        }
+
+        50% {
+            transform: scale(1.1);
+            opacity: 0.3;
+        }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-title h1 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        line-height: 1.2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .hero-title p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Form Container */
+    .form-container {
+        background: var(--card-bg);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12);
+        overflow: hidden;
+        border: 1px solid rgba(196, 181, 253, 0.4);
+        padding: 2rem;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* FORM HEADER SECTION */
+    .form-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 1.25rem 1.5rem;
+        border-radius: 14px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .form-header i {
+            font-size: 1.5rem;
+        }
+
+        .form-header h4 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    /* Form Elements */
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+
+        .form-label-custom i {
+            color: var(--primary);
+        }
+
+    .form-input-custom {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: white;
+        color: var(--text-primary);
+        width: 100%;
+    }
+
+        .form-input-custom:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        .form-input-custom::placeholder {
+            color: var(--text-light);
+        }
+
+    /* Date Input Group */
+    .date-input-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .date-input-group:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .date-input-group i {
+            color: var(--primary);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+    .date-input-custom {
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 1rem;
+        width: 100%;
+    }
+
+        .date-input-custom::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+            .date-input-custom::-webkit-calendar-picker-indicator:hover {
+                opacity: 1;
+            }
+
+    /* Grid Layout for Dates */
+    .date-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Validation */
+    .text-danger {
+        color: var(--danger) !important;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        padding-left: 0.25rem;
+    }
+
+    .validation-summary {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+    }
+
+        .validation-summary ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+
+        .validation-summary li {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .btn-action {
+        padding: 0.75rem 1.75rem;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        min-width: 150px;
+        justify-content: center;
+    }
+
+        .btn-action.primary {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+        }
+
+            .btn-action.primary:hover {
+                background: linear-gradient(135deg, var(--success-dark), #047857);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            }
+
+        .btn-action.secondary {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+
+            .btn-action.secondary:hover {
+                background: linear-gradient(135deg, #475569, #334155);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(100, 116, 139, 0.3);
+                text-decoration: none;
+            }
+
+    /* Back Link */
+    .back-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(196, 181, 253, 0.4);
+    }
+
+        .back-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+            .back-link a:hover {
+                background: rgba(99, 102, 241, 0.1);
+                color: var(--primary-dark);
+                transform: translateX(-3px);
+            }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .main-container {
+            padding: 1.5rem 1rem;
+        }
+
+        .hero-section {
+            padding: 2rem 1.5rem;
+        }
+
+        .hero-title h1 {
+            font-size: 2rem;
+        }
+
+        .hero-title p {
+            font-size: 1rem;
+        }
+
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-header {
+            padding: 1rem 1.25rem;
+        }
+
+        .date-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .hero-title h1 {
+            font-size: 1.75rem;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.75rem;
+            padding: 1rem;
+        }
+
+        .hero-section {
+            padding: 1.5rem 1rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .hero-title h1 {
+            font-size: 1.5rem;
+        }
+
+        .form-container {
+            padding: 1.25rem;
+        }
+    }
+</style>
+
+<div class="main-container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <div class="hero-title">
+                <h1>
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Create New Course
+                </h1>
+                <p>Set up a new course for your curriculum</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <!-- Form Header -->
+        <div class="form-header">
+            <i class="bi bi-journal-bookmark-fill"></i>
+            <h4>Course Information</h4>
+        </div>
+
+        <form asp-action="Create" method="post">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="validation-summary">
+                    <div asp-validation-summary="ModelOnly" class="mb-0"></div>
+                </div>
+            }
+
+            <!-- Course Name -->
+            <div class="form-group-custom">
+                <label asp-for="Name" class="form-label-custom">
+                    <i class="bi bi-journal-bookmark"></i>
+                    Course Name
+                </label>
+                <input asp-for="Name" type="text" class="form-input-custom"
+                       placeholder="Enter course name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <!-- Total Hours Per Month -->
+            <div class="form-group-custom">
+                <label asp-for="TotalHoursPerMonth" class="form-label-custom">
+                    <i class="bi bi-clock-history"></i>
+                    Total Hours Per Month
+                </label>
+                <input asp-for="TotalHoursPerMonth" type="number" min="0"
+                       class="form-input-custom" placeholder="Enter total hours per month" />
+                <span asp-validation-for="TotalHoursPerMonth" class="text-danger"></span>
+            </div>
+
+            <!-- Dates Grid -->
+            <div class="date-grid">
+                <!-- Start Date -->
+                <div class="form-group-custom">
+                    <label asp-for="StartDate" class="form-label-custom">
+                        <i class="bi bi-calendar-date"></i>
+                        Start Date
+                    </label>
+                    <div class="date-input-group">
+                        <i class="bi bi-calendar-check"></i>
+                        <input asp-for="StartDate" type="date" class="date-input-custom"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+
+                <!-- End Date -->
+                <div class="form-group-custom">
+                    <label asp-for="EndDate" class="form-label-custom">
+                        <i class="bi bi-calendar-check"></i>
+                        End Date
+                    </label>
+                    <div class="date-input-group">
+                        <i class="bi bi-calendar-check"></i>
+                        <input asp-for="EndDate" type="date" class="date-input-custom"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Salary -->
+            <div class="form-group-custom">
+                <label asp-for="Salary" class="form-label-custom">
+                    <i class="bi bi-currency-dollar"></i>
+                    Salary
+                </label>
+                <input asp-for="Salary" type="number" min="0" step="0.01"
+                       class="form-input-custom" placeholder="Enter salary amount" />
+                <span asp-validation-for="Salary" class="text-danger"></span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn-action primary">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Create Course</span>
+                </button>
+                <a asp-action="Index" class="btn-action secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Back to List</span>
+                </a>
+            </div>
+        </form>
+
+       
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,688 @@
+﻿@model ExamStartViewModel
+@using Newtonsoft.Json
+
+@{
+    ViewData["Title"] = "Online Exam";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var questionsJson = JsonConvert.SerializeObject(Model.Questions);
+    var durationInSeconds = Model.DurationMinutes * 60;
+}
+
+<form id="examForm" method="post" action="@Url.Action("SubmitExam", "Student")" style="display: none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ExamId" value="@Model.ExamId" />
+    <input type="hidden" name="StudentAnswersJson" id="answersJson" value="{}" />
+    <input type="hidden" name="TimeSpent" id="timeSpent" value="0" />
+    <input type="hidden" name="TotalQuestions" value="@Model.Questions.Count" />
+    <input type="hidden" name="AnsweredQuestions" id="answeredCount" value="0" />
+    <input type="hidden" name="FlaggedQuestions" id="flaggedCount" value="0" />
+</form>
+
+<div class="exam-container">
+    <div class="exam-header">
+        <h1>@Model.ExamTitle</h1>
+        <div class="timer" id="timer">@($"{Model.DurationMinutes:D2}:00")</div>
+    </div>
+
+    <div class="exam-body">
+        <div class="question-section">
+            @if (!Model.Questions.Any())
+            {
+                <div class="no-questions">
+                    <p>No questions available</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var question in Model.Questions)
+                {
+                    <div class="question-card" id="q-@question.QuestionId" data-qid="@question.QuestionId" style="display: none;">
+                        <div class="question-info">
+                            <span class="q-number">Q@(Model.Questions.IndexOf(question) + 1) of @Model.Questions.Count</span>
+                            <span class="q-marks">@question.Mark marks</span>
+                        </div>
+
+                        <div class="question-text">@Html.Raw(question.Body)</div>
+
+                        <div class="options">
+                            @for (int i = 0; i < question.AnswerList.Count; i++)
+                            {
+                                var answer = question.AnswerList[i];
+                                var letter = ((char)('A' + i)).ToString();
+
+                                <label class="option">
+                                    <input type="radio" name="q_@question.QuestionId" value="@answer.Id" />
+                                    <span class="option-letter">@letter</span>
+                                    <span class="option-text">@answer.Text</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="navigation">
+                    <button type="button" id="prevBtn" class="btn btn-secondary" disabled>← Previous</button>
+                    <button type="button" id="flagBtn" class="btn btn-warning">🏷 Flag</button>
+                    <button type="button" id="nextBtn" class="btn btn-primary">Next →</button>
+                    <button type="button" id="submitBtn" class="btn btn-danger" style="display: none;">Submit</button>
+                </div>
+            }
+        </div>
+
+        @if (Model.Questions.Any())
+        {
+            <div class="sidebar">
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Answered</span>
+                        <span class="stat-value" id="answeredStat">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Flagged</span>
+                        <span class="stat-value" id="flaggedStat">0</span>
+                    </div>
+                </div>
+
+                <div class="palette" id="palette">
+                    @for (int i = 0; i < Model.Questions.Count; i++)
+                    {
+                        <button type="button" class="palette-btn" data-index="@i">@(i + 1)</button>
+                    }
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item"><span class="dot dot-current"></span> Current</div>
+                    <div class="legend-item"><span class="dot dot-answered"></span> Answered</div>
+                    <div class="legend-item"><span class="dot dot-flagged"></span> Flagged</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div id="submitModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <h3>Submit Exam?</h3>
+        <p>Once submitted, you cannot return to the exam.</p>
+        <div class="modal-stats">
+            <p>Answered: <strong id="modalAnswered">0</strong></p>
+            <p>Flagged: <strong id="modalFlagged">0</strong></p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" id="cancelBtn" class="btn btn-secondary">Cancel</button>
+            <button type="button" id="confirmBtn" class="btn btn-danger">Submit</button>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .exam-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .exam-header {
+            background: #4f46e5;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .exam-header h1 {
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+
+        .timer {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: monospace;
+            background: rgba(0,0,0,0.2);
+            padding: 10px 20px;
+            border-radius: 6px;
+        }
+
+            .timer.warning {
+                color: #fbbf24;
+            }
+
+            .timer.critical {
+                color: #f87171;
+                animation: blink 1s infinite;
+            }
+
+        @@keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .exam-body {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .question-section {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+        }
+
+        .question-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .q-number {
+            font-weight: 600;
+            color: #4f46e5;
+        }
+
+        .q-marks {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-left: 4px solid #4f46e5;
+            border-radius: 4px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .option:hover {
+                border-color: #4f46e5;
+                background: #f9fafb;
+            }
+
+            .option input[type="radio"] {
+                margin-right: 12px;
+            }
+
+                .option input[type="radio"]:checked ~ .option-letter {
+                    background: #10b981;
+                    color: white;
+                }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e5e7eb;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .option-text {
+            flex: 1;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+            .btn-primary:hover:not(:disabled) {
+                background: #4338ca;
+            }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .sidebar {
+            width: 300px;
+            padding: 30px;
+            background: #f9fafb;
+            border-left: 1px solid #e5e7eb;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .palette-btn {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .palette-btn:hover {
+                transform: scale(1.05);
+            }
+
+            .palette-btn.current {
+                background: #4f46e5;
+                color: white;
+                border-color: #4f46e5;
+            }
+
+            .palette-btn.answered {
+                background: #10b981;
+                color: white;
+                border-color: #10b981;
+            }
+
+            .palette-btn.flagged {
+                background: #f59e0b;
+                color: white;
+                border-color: #f59e0b;
+            }
+
+        .legend {
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .dot-current {
+            background: #4f46e5;
+        }
+
+        .dot-answered {
+            background: #10b981;
+        }
+
+        .dot-flagged {
+            background: #f59e0b;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+            .modal-content h3 {
+                margin-bottom: 15px;
+            }
+
+        .modal-stats {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 6px;
+        }
+
+            .modal-stats p {
+                margin-bottom: 8px;
+            }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+            .modal-actions .btn {
+                flex: 1;
+            }
+
+        @@media (max-width: 768px) {
+            .exam-body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid #e5e7eb;
+            }
+
+            .navigation {
+                flex-wrap: wrap;
+            }
+
+            .btn {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // FIXED: Parse questions data correctly
+            const questions = @Html.Raw(questionsJson);
+            const totalTime = @durationInSeconds;
+            let currentIndex = 0;
+            let answers = {};
+            let flags = new Set();
+            let timeLeft = totalTime;
+            let timerInterval;
+
+            console.log('Questions loaded:', questions); // Debug
+
+            // Elements
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const flagBtn = document.getElementById('flagBtn');
+            const timerEl = document.getElementById('timer');
+            const modal = document.getElementById('submitModal');
+
+            // Initialize
+            if (questions.length > 0) {
+                showQuestion(currentIndex);
+                startTimer();
+            }
+
+            // Show question - FIXED to use QuestionId
+            function showQuestion(index) {
+                document.querySelectorAll('.question-card').forEach(card => {
+                    card.style.display = 'none';
+                });
+
+                const current = questions[index];
+                const questionCard = document.getElementById(`q-${current.QuestionId}`); // FIXED
+                if (questionCard) {
+                    questionCard.style.display = 'block';
+                } else {
+                    console.error('Question card not found for ID:', current.QuestionId);
+                }
+
+                updateButtons();
+                updatePalette();
+                restoreAnswer(index);
+            }
+
+            // Restore saved answer - FIXED to use QuestionId
+            function restoreAnswer(index) {
+                const qId = questions[index].QuestionId; // FIXED
+                const answerId = answers[qId];
+                if (answerId) {
+                    const radio = document.querySelector(`input[name="q_${qId}"][value="${answerId}"]`);
+                    if (radio) radio.checked = true;
+                }
+            }
+
+            // Update buttons
+            function updateButtons() {
+                prevBtn.disabled = currentIndex === 0;
+
+                if (currentIndex === questions.length - 1) {
+                    nextBtn.style.display = 'none';
+                    submitBtn.style.display = 'inline-block';
+                } else {
+                    nextBtn.style.display = 'inline-block';
+                    submitBtn.style.display = 'none';
+                }
+            }
+
+            // Save answer - FIXED to use QuestionId
+            function saveAnswer() {
+                const qId = questions[currentIndex].QuestionId; // FIXED
+                const radio = document.querySelector(`input[name="q_${qId}"]:checked`);
+
+                if (radio) {
+                    answers[qId] = parseInt(radio.value);
+                } else {
+                    delete answers[qId];
+                }
+
+                updateStats();
+                updatePalette();
+            }
+
+            // Update stats
+            function updateStats() {
+                const answeredCount = Object.keys(answers).length;
+                const flaggedCount = flags.size;
+
+                document.getElementById('answeredStat').textContent = answeredCount;
+                document.getElementById('flaggedStat').textContent = flaggedCount;
+                document.getElementById('answeredCount').value = answeredCount;
+                document.getElementById('flaggedCount').value = flaggedCount;
+            }
+
+            // Update palette - FIXED to use QuestionId
+            function updatePalette() {
+                document.querySelectorAll('.palette-btn').forEach((btn, i) => {
+                    btn.className = 'palette-btn';
+
+                    const qId = questions[i].QuestionId; // FIXED
+                    if (i === currentIndex) btn.classList.add('current');
+                    else if (flags.has(i)) btn.classList.add('flagged');
+                    else if (answers[qId]) btn.classList.add('answered');
+                });
+            }
+
+            // Timer
+            function startTimer() {
+                updateTimer();
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateTimer();
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        submitExam();
+                    }
+                }, 1000);
+            }
+
+            function updateTimer() {
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                timerEl.className = 'timer';
+                if (timeLeft <= 300) timerEl.classList.add('critical');
+                else if (timeLeft <= 600) timerEl.classList.add('warning');
+            }
+
+            // Navigation
+            prevBtn.addEventListener('click', () => {
+                saveAnswer();
+                currentIndex--;
+                showQuestion(currentIndex);
+            });
+
+            nextBtn.addEventListener('click', () => {
+                saveAnswer();
+                currentIndex++;
+                showQuestion(currentIndex);
+            });
+
+            flagBtn.addEventListener('click', () => {
+                if (flags.has(currentIndex)) {
+                    flags.delete(currentIndex);
+                } else {
+                    flags.add(currentIndex);
+                }
+                updateStats();
+                updatePalette();
+            });
+
+            // Palette
+            document.querySelectorAll('.palette-btn').forEach((btn, i) => {
+                btn.addEventListener('click', () => {
+                    saveAnswer();
+                    currentIndex = i;
+                    showQuestion(currentIndex);
+                });
+            });
+
+            // Submit
+            submitBtn.addEventListener('click', () => {
+                saveAnswer();
+                document.getElementById('modalAnswered').textContent = Object.keys(answers).length;
+                document.getElementById('modalFlagged').textContent = flags.size;
+                modal.style.display = 'flex';
+            });
+
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            document.getElementById('confirmBtn').addEventListener('click', () => {
+                modal.style.display = 'none';
+                submitExam();
+            });
+
+            function submitExam() {
+                clearInterval(timerInterval);
+
+                document.getElementById('answersJson').value = JSON.stringify(answers);
+                document.getElementById('timeSpent').value = totalTime - timeLeft;
+
+                document.getElementById('examForm').submit();
+            }
+
+            // Auto-save
+            setInterval(saveAnswer, 30000);
+
+            // Prevent accidental leave
+            window.addEventListener('beforeunload', (e) => {
+                e.preventDefault();
+                e.returnValue = '';
+            });
+        });
+    </script>
+}

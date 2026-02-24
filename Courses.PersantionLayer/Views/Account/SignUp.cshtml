@@ -1,0 +1,257 @@
+﻿@model Dummy.PersentLayer.Models.SignUpViewModel
+
+@* Assuming AppRole is IdentityRole, but kept AppRole for context *@
+@inject Courses.BussinessLogicLayer.Interfaces.IUnitOfWork unitOfWork
+@inject Microsoft.AspNetCore.Identity.RoleManager<AppRole> roleManager
+
+@{
+	Layout = null;
+
+	ViewData["Title"] = "Create Account";
+
+	// SETUP FOR DROPDOWNS
+	SelectList allCities = new SelectList(unitOfWork.Repo<Courses.DataAccessLayer.Models.City>().GetAll(), "Id", "Name");
+
+	// Filter out the 'Admin' role and ensure the roles list contains names like 'Teacher' and 'Student'
+	SelectList allRoles = new SelectList(roleManager.Roles.Where(r => r.Name.ToLower() != "admin").ToList(), "Id", "Name");
+
+	SelectList allCourses = new SelectList(unitOfWork.Repo<Courses.DataAccessLayer.Models.Course>().GetAll(), "Id", "Name");
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+	body {
+		font-family: 'Inter', sans-serif;
+		background-color: #f0f4f8; /* Very light blue/gray background */
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	h1, h2, h3, h4, h5, h6 {
+		font-family: 'Poppins', sans-serif;
+	}
+	/* Style for input focus and transitions */
+	.form-input, .form-select {
+		transition: border-color 0.2s, box-shadow 0.2s;
+	}
+
+		.form-input:focus, .form-select:focus {
+			border-color: #4f46e5; /* Indigo-600 */
+			box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+		}
+</style>
+
+<div class="min-h-screen flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 w-full">
+	<div class="flex max-w-5xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+
+		<div class="hidden md:flex md:w-1/2 bg-gray-900 p-10 flex-col justify-center items-center text-white relative">
+			<div class="p-8 rounded-xl bg-gray-800/50 backdrop-blur-sm">
+				<h2 class="text-3xl font-extrabold mb-4 leading-snug">
+					Secure & Seamless Account Creation
+				</h2>
+				<p class="text-base text-gray-300">
+					Your data is protected. Take the first step to access all the tools you need in one place.
+				</p>
+			</div>
+			<svg class="absolute bottom-0 left-0 w-full h-auto text-indigo-600 opacity-20" viewBox="0 0 1440 320" preserveAspectRatio="none">
+				<path fill="currentColor" fill-opacity="1" d="M0,224L48,229.3C96,235,192,245,288,234.7C384,224,480,192,576,197.3C672,203,768,245,864,245.3C960,245,1056,203,1152,192C1248,181,1344,203,1392,213.3L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+			</svg>
+		</div>
+
+		<div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative">
+			<h1 class="text-3xl font-extrabold text-gray-900 mb-2 text-center">
+				New User Registration
+			</h1>
+			<p class="text-center text-gray-500 mb-8 text-sm">
+				Enter your details below.
+			</p>
+
+			<div asp-validation-summary="ModelOnly" class="text-sm p-3 mb-6 bg-red-100 border border-red-400 text-red-700 rounded-lg shadow-sm" role="alert"></div>
+
+			<form asp-action="SignUp" method="post" class="space-y-5">
+
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<div>
+						<label asp-for="FirstName" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+						<input asp-for="FirstName" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="John">
+						<span asp-validation-for="FirstName" class="text-red-600 text-xs mt-1 block"></span>
+					</div>
+					<div>
+						<label asp-for="LastName" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+						<input asp-for="LastName" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="Doe">
+						<span asp-validation-for="LastName" class="text-red-600 text-xs mt-1 block"></span>
+					</div>
+				</div>
+
+				<div>
+					<label asp-for="UserName" class="block text-sm font-medium text-gray-700 mb-1">User Name</label>
+					<input asp-for="UserName" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="Choose a unique username">
+					<span asp-validation-for="UserName" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div>
+					<label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+					<input asp-for="Email" type="email" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="you@example.com">
+					<span asp-validation-for="Email" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+					<div>
+						<label asp-for="Age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+						<input asp-for="Age" type="number" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="e.g. 25" min="18">
+						<span asp-validation-for="Age" class="text-red-600 text-xs mt-1 block"></span>
+					</div>
+
+					<div class="sm:col-span-2">
+						<label asp-for="PhoneNumber" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+						<input asp-for="PhoneNumber" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="e.g. +1234567890">
+						<span asp-validation-for="PhoneNumber" class="text-red-600 text-xs mt-1 block"></span>
+					</div>
+				</div>
+
+				<div>
+					<label asp-for="RoleId" class="block text-sm font-medium text-gray-700 mb-1"> Role </label>
+					<select id="role-select" asp-for="RoleId" asp-items="allRoles" class="form-select mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none">
+						<option value="" selected disabled>Select your Role...</option>
+					</select>
+					<span asp-validation-for="RoleId" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div id="course-group" class="hidden">
+					<label asp-for="CourseId" class="block text-sm font-medium text-gray-700 mb-1"> Course </label>
+					<select id="course-select" asp-for="CourseId" asp-items="allCourses" class="form-select mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none">
+						<option value="" selected disabled>Select your Course...</option>
+					</select>
+					<span asp-validation-for="CourseId" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div>
+					<label asp-for="CityId" class="block text-sm font-medium text-gray-700 mb-1">Location (City)</label>
+					<select asp-for="CityId" asp-items="allCities" class="form-select mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none">
+						<option value="" selected disabled>Select your city...</option>
+					</select>
+					<span asp-validation-for="CityId" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div>
+					<label asp-for="Password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+					<div class="relative">
+						<input id="password-input" asp-for="Password" type="password" class="form-input mt-1 block w-full pr-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="Enter your password">
+						<button type="button" onclick="togglePasswordVisibility('password-input', 'toggle-password-icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 focus:outline-none text-gray-500 hover:text-indigo-600 transition-colors">
+							<svg id="toggle-password-icon" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+							</svg>
+						</button>
+					</div>
+					<span asp-validation-for="Password" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div>
+					<label asp-for="ConfirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+					<div class="relative">
+						<input id="confirm-password-input" asp-for="ConfirmPassword" type="password" class="form-input mt-1 block w-full pr-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="Re-enter your password">
+						<button type="button" onclick="togglePasswordVisibility('confirm-password-input', 'toggle-confirm-password-icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 focus:outline-none text-gray-500 hover:text-indigo-600 transition-colors">
+							<svg id="toggle-confirm-password-icon" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+							</svg>
+						</button>
+					</div>
+					<span asp-validation-for="ConfirmPassword" class="text-red-600 text-xs mt-1 block"></span>
+				</div>
+
+				<div class="flex items-start pt-2">
+					<input asp-for="IsAgree" type="checkbox" class="mt-1 h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+					<label asp-for="IsAgree" class="ml-2 block text-sm text-gray-900 cursor-pointer select-none">
+						I agree to the
+						<a href="#" class="font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+							Terms and Conditions
+						</a>
+					</label>
+				</div>
+				<span asp-validation-for="IsAgree" class="text-red-600 text-xs block mt-1"></span>
+
+
+				<div class="pt-4">
+					<button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+						Register Account
+					</button>
+				</div>
+			</form>
+
+			<div class="mt-8 text-center text-sm">
+				<p class="text-gray-600">
+					Already have an account?
+					<a asp-action="SignIn" class="font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+						Sign In here
+					</a>
+				</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	// Pure JavaScript function to toggle password visibility and change the icon
+	function togglePasswordVisibility(inputId, iconId) {
+		const input = document.getElementById(inputId);
+		const iconParent = document.getElementById(iconId).parentNode;
+
+		const hiddenIcon = `<svg id="${iconId}" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>`;
+		const visibleIcon = `<svg id="${iconId}" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.01-5.01a9.965 9.965 0 017.516 4.67M12 18V6m0 12-3-3m3 3 3-3M3.27 3.27l17.46 17.46"/></svg>`;
+
+		if (input.type === "password") {
+			input.type = "text";
+			iconParent.innerHTML = visibleIcon;
+		} else {
+			input.type = "password";
+			iconParent.innerHTML = hiddenIcon;
+		}
+	}
+
+	// 🚨 NEW JAVASCRIPT LOGIC FOR CONDITIONAL FIELD DISPLAY
+	document.addEventListener('DOMContentLoaded', function () {
+		const roleSelect = document.getElementById('role-select');
+		const courseGroup = document.getElementById('course-group');
+		const courseSelect = document.getElementById('course-select');
+
+		// Function to get the role name from the ID
+		function getRoleName(roleId) {
+			// Get the name of the selected option using the ID
+			const selectedOption = roleSelect.querySelector(`option[value="${roleId}"]`);
+			return selectedOption ? selectedOption.textContent.trim() : null;
+		}
+
+		function toggleCourseField() {
+			const selectedRoleId = roleSelect.value;
+			const roleName = getRoleName(selectedRoleId);
+
+			// Use a case-insensitive check for 'Teacher' role name
+			if (roleName && roleName.toLowerCase() === 'teacher') {
+				courseGroup.classList.remove('hidden');
+			} else {
+				courseGroup.classList.add('hidden');
+				// OPTIONAL: Clear the value when hiding, so it doesn't get submitted accidentally
+				courseSelect.value = '';
+			}
+		}
+
+		// Attach event listener to the role dropdown
+		roleSelect.addEventListener('change', toggleCourseField);
+
+		// Run once on load to handle scenario where user returns to form after validation error
+		toggleCourseField();
+	});
+</script>
+
+@section Scripts {
+	@{
+		// These scripts are essential for client-side validation
+		await Html.RenderPartialAsync("_ValidationScriptsPartial");
+	}
+}

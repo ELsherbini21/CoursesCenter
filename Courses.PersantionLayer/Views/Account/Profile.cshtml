@@ -1,0 +1,1041 @@
+﻿@model UserProfileViewModel
+@inject Courses.BussinessLogicLayer.Interfaces.IUnitOfWork unitOfWork
+@inject Microsoft.AspNetCore.Identity.UserManager<AppUser> userManager
+
+@{
+    ViewData["Title"] = "User Profile";
+    Layout = "_Layout";
+
+    var gettingCurrentUser = await userManager.GetUserAsync(User);
+
+    SelectList allCities = new SelectList(unitOfWork.Repo<Courses.DataAccessLayer.Models.City>().GetAll(), "Id", "Name", gettingCurrentUser.CityId);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gradient-bg: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+
+        body {
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-hero {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem auto 2.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.25);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-hero-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        .avatar-container {
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 24px;
+            border: 4px solid white;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.25);
+            background: var(--gradient-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 60px;
+            font-weight: 800;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .profile-avatar:hover {
+                transform: scale(1.05);
+                box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            }
+
+            .profile-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 20px;
+            }
+
+        .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 10px 28px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .username-display {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        /* Upload Actions */
+        .upload-actions {
+            display: none;
+            margin-top: 1rem;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+            .upload-actions button {
+                padding: 0.5rem 1.5rem;
+                border: none;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+        .save-btn {
+            background: var(--success);
+            color: white;
+        }
+
+            .save-btn:hover {
+                background: #059669;
+                transform: translateY(-2px);
+            }
+
+        .discard-btn {
+            background: var(--danger);
+            color: white;
+        }
+
+            .discard-btn:hover {
+                background: #dc2626;
+                transform: translateY(-2px);
+            }
+
+        /* Hidden file input */
+        #profilePictureInput {
+            display: none;
+        }
+
+        /* Content wrapper */
+        .content-wrapper {
+            background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+            border-radius: 32px 32px 0 0;
+            padding: 2.5rem 0;
+            box-shadow: 0 -20px 60px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--gradient-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-info h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-info h2 {
+            font-size: 3.5rem;
+            font-weight: 900;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            background: var(--gradient-bg);
+            color: white;
+            padding: 1.75rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .section-header h5 {
+                font-size: 1.35rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+        .section-body {
+            padding: 2rem;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-field {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 2px solid #e2e8f0;
+        }
+
+        .field-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .field-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .field-value {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* Edit Button */
+        .edit-field-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .edit-field-btn:hover {
+                background: var(--primary);
+                color: white;
+            }
+
+        /* Edit Form */
+        .edit-form {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .edit-input, .edit-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+            .edit-input:focus, .edit-select:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+
+        .edit-select {
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .form-save-btn, .form-cancel-btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .form-save-btn {
+            background: var(--success);
+            color: white;
+        }
+
+        .form-cancel-btn {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @@media (max-width: 992px) {
+            .profile-hero-content
+
+        {
+            flex-direction: column;
+            text-align: center;
+            gap: 2rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        }
+
+        @@media (max-width: 768px) {
+            .profile-hero
+
+        {
+            padding: 2rem 1rem;
+        }
+
+        .profile-name {
+            font-size: 2.2rem;
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            font-size: 50px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid px-3 px-md-4">
+        <!-- Hero Profile Section -->
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11">
+                <div class="profile-hero">
+                    <div class="profile-hero-content">
+                        <!-- Avatar Container -->
+                        <div class="avatar-container">
+                            <div class="profile-avatar" onclick="document.getElementById('profilePictureInput').click()">
+                                @if (!string.IsNullOrEmpty(Model.ProfilePictureUrl))
+                                {
+                                    <img src="@Model.ProfilePictureUrl" alt="Profile Picture" id="profileImage">
+                                }
+                                else
+                                {
+                                    <span id="profileImageInitial">@Model.Initial</span>
+                                }
+                                <div class="avatar-overlay">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                            </div>
+                            <!-- Hidden File Input -->
+                            <input type="file" id="profilePictureInput" accept="image/*">
+                            <!-- Upload Actions -->
+                            <div class="upload-actions" id="uploadActions">
+                                <button class="save-btn" onclick="saveProfilePicture()">
+                                    <i class="fas fa-save me-1"></i> Save
+                                </button>
+                                <button class="discard-btn" onclick="discardProfilePicture()">
+                                    <i class="fas fa-times me-1"></i> Discard
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="profile-info">
+                            <h1 class="profile-name">@Model.FullName</h1>
+                            <div class="role-badge">@Model.RoleName</div>
+                            <div class="username-display">@@@Model.UserName</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <div class="container-fluid px-3 px-md-4">
+                <!-- Stats Cards -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-12 col-xl-11">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-card-content">
+                                    <div class="stat-info">
+                                        <h5>Status</h5>
+                                        <h2>Active</h2>
+                                    </div>
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-content">
+                                    <div class="stat-info">
+                                        <h5>Age</h5>
+                                        <h2 id="ageStatValue">@Model.Age</h2>
+                                    </div>
+                                    <i class="fas fa-birthday-cake"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-content">
+                                    <div class="stat-info">
+                                        <h5>Location</h5>
+                                        <h2 id="cityStatValue">@Model.CityName</h2>
+                                    </div>
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-12 col-xl-11">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <i class="fas fa-user-circle"></i>
+                                <h5>Personal Information</h5>
+                            </div>
+                            <div class="section-body">
+                                <div class="info-grid">
+                                    <!-- First Name -->
+                                    <div class="info-field" data-field="firstName" data-current-value="@Model.FirstName">
+                                        <div class="field-header">
+                                            <div class="field-label">First Name</div>
+                                            <button class="edit-field-btn" onclick="toggleEdit('firstName')">
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                        </div>
+                                        <div class="field-value" id="firstNameValue">@Model.FirstName</div>
+                                        <div class="edit-form" id="editFirstName">
+                                            <input type="text" class="edit-input" id="firstNameInput" value="@Model.FirstName" placeholder="Enter first name">
+                                            <div class="form-actions">
+                                                <button class="form-cancel-btn" onclick="cancelEdit('firstName')">Cancel</button>
+                                                <button class="form-save-btn" onclick="saveField('firstName', '@Model.UserId')">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Last Name -->
+                                    <div class="info-field" data-field="lastName" data-current-value="@Model.LastName">
+                                        <div class="field-header">
+                                            <div class="field-label">Last Name</div>
+                                            <button class="edit-field-btn" onclick="toggleEdit('lastName')">
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                        </div>
+                                        <div class="field-value" id="lastNameValue">@Model.LastName</div>
+                                        <div class="edit-form" id="editLastName">
+                                            <input type="text" class="edit-input" id="lastNameInput" value="@Model.LastName" placeholder="Enter last name">
+                                            <div class="form-actions">
+                                                <button class="form-cancel-btn" onclick="cancelEdit('lastName')">Cancel</button>
+                                                <button class="form-save-btn" onclick="saveField('lastName', '@Model.UserId')">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Phone Number -->
+                                    <div class="info-field" data-field="phoneNumber" data-current-value="@Model.PhoneNumber">
+                                        <div class="field-header">
+                                            <div class="field-label">Phone Number</div>
+                                            <button class="edit-field-btn" onclick="toggleEdit('phoneNumber')">
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                        </div>
+                                        <div class="field-value">
+                                            <a href="tel:@Model.PhoneNumber" id="phoneNumberValue">@Model.PhoneNumber</a>
+                                        </div>
+                                        <div class="edit-form" id="editPhoneNumber">
+                                            <input type="tel" class="edit-input" id="phoneNumberInput" value="@Model.PhoneNumber" placeholder="Enter phone number">
+                                            <div class="form-actions">
+                                                <button class="form-cancel-btn" onclick="cancelEdit('phoneNumber')">Cancel</button>
+                                                <button class="form-save-btn" onclick="saveField('phoneNumber', '@Model.UserId')">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Age -->
+                                    <div class="info-field" data-field="age" data-current-value="@Model.Age">
+                                        <div class="field-header">
+                                            <div class="field-label">Age</div>
+                                            <button class="edit-field-btn" onclick="toggleEdit('age')">
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                        </div>
+                                        <div class="field-value" id="ageValue">@Model.Age years old</div>
+                                        <div class="edit-form" id="editAge">
+                                            <input type="number" class="edit-input" id="ageInput" value="@Model.Age" placeholder="Enter age">
+                                            <div class="form-actions">
+                                                <button class="form-cancel-btn" onclick="cancelEdit('age')">Cancel</button>
+                                                <button class="form-save-btn" onclick="saveField('age', '@Model.UserId')">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- City -->
+                                    <div class="info-field" data-field="city" data-current-value="@Model.CityName" data-current-city-id="@gettingCurrentUser.CityId">
+                                        <div class="field-header">
+                                            <div class="field-label">Location</div>
+                                            <button class="edit-field-btn" onclick="toggleEdit('city')">
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                        </div>
+                                        <div class="field-value" id="cityValue">@Model.CityName</div>
+                                        <div class="edit-form" id="editCity">
+                                            <label class="field-label mb-2">Location (City)</label>
+                                            <select id="citySelect" class="edit-select">
+                                                @foreach (var city in allCities)
+                                                {
+                                                    <option value="@city.Value" selected="@(city.Selected)">@city.Text</option>
+                                                }
+                                            </select>
+                                            <div class="form-actions">
+                                                <button class="form-cancel-btn" onclick="cancelEdit('city')">Cancel</button>
+                                                <button class="form-save-btn" onclick="saveField('city', '@Model.UserId')">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="info-field">
+                                        <div class="field-header">
+                                            <div class="field-label">Email Address</div>
+                                        </div>
+                                        <div class="field-value">
+                                            <a href="mailto:@Model.Email">@Model.Email</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role Specific Sections -->
+                @if (Model.RoleName.Equals("Teacher", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(Model.TaughtCourseName))
+                {
+                    var course = unitOfWork.Repo<Courses.DataAccessLayer.Models.Course>().GetAll().First(c => c.Name.ToLower() == Model.TaughtCourseName.ToLower());
+                    var teacherId = unitOfWork.Repo<Courses.DataAccessLayer.Models.Teacher>().GetAll().First(user => user.AppUserId == Model.UserId).Id;
+
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-12 col-xl-11">
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <h5>Teaching Activities</h5>
+                                </div>
+                                <div class="section-body">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <a href="@Url.Action("Create", "Exam", new { courseid = course.Id, teacherId = teacherId })" class="btn btn-primary w-100 mb-2">
+                                                <i class="fas fa-plus-circle me-2"></i>Create New Exam
+                                            </a>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <a href="@Url.Action("Index", "Exam")" class="btn btn-primary w-100 mb-2">
+                                                <i class="fas fa-folder-open me-2"></i>Manage Exams
+                                            </a>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <a href="@Url.Action("Index", "Teacher")" class="btn btn-primary w-100 mb-2">
+                                                <i class="fas fa-users-cog me-2"></i>Teacher Dashboard
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (Model.RoleName.Equals("Student", StringComparison.OrdinalIgnoreCase) && Model.StudentCourses.Any())
+                {
+                    var studentId = unitOfWork.Repo<Courses.DataAccessLayer.Models.Student>().GetAll().First(stud => stud.AppUserId == gettingCurrentUser.Id).Id;
+
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-12 col-xl-11">
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <i class="fas fa-book-open"></i>
+                                    <h5>Enrolled Courses</h5>
+                                </div>
+                                <div class="section-body">
+                                    <div class="row">
+                                        @foreach (var courseName in Model.StudentCourses)
+                                        {
+                                            <div class="col-md-4 mb-3">
+                                                <div class="card">
+                                                    <div class="card-body text-center">
+                                                        <i class="fas fa-graduation-cap fa-2x text-primary mb-3"></i>
+                                                        <h5 class="card-title">@courseName</h5>
+                                                        <a href="@Url.Action("StudentExams", "Exam", new { studentId = studentId })" class="btn btn-primary mt-2">
+                                                            View Course
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize Toast
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+            });
+
+            let selectedFile = null;
+            let originalImageSrc = null;
+
+            // Store original image source
+            const profileImage = $('#profileImage');
+            if (profileImage.length) {
+                originalImageSrc = profileImage.attr('src');
+            }
+
+            // File input change handler
+            $('#profilePictureInput').on('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+
+                    // Validate file type
+                    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                    if (!validTypes.includes(file.type)) {
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'Please select a valid image (JPG, PNG, GIF)'
+                        });
+                        $(this).val('');
+                        return;
+                    }
+
+                    // Validate file size (5MB max)
+                    if (file.size > 5 * 1024 * 1024) {
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'Image must be less than 5MB'
+                        });
+                        $(this).val('');
+                        return;
+                    }
+
+                    selectedFile = file;
+
+                    // Create preview
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const $avatar = $('.profile-avatar');
+
+                        // If there's an initial, replace it with image
+                        if ($('#profileImageInitial').length) {
+                            $avatar.html(`
+                                <img src="${e.target.result}" alt="Profile Picture Preview" id="profileImage">
+                                <div class="avatar-overlay">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                            `);
+                        } else {
+                            // Update existing image
+                            $('#profileImage').attr('src', e.target.result);
+                        }
+
+                        // Show save/discard buttons
+                        $('#uploadActions').css('display', 'flex');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Save profile picture
+            window.saveProfilePicture = function() {
+                if (!selectedFile) {
+                    Toast.fire({
+                        icon: 'error',
+                        title: 'No image selected'
+                    });
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("userId", '@Model.UserId');
+                formData.append("profilePicture", selectedFile);
+
+                // Show loading on save button
+                const $saveBtn = $('#uploadActions .save-btn');
+                const originalText = $saveBtn.html();
+                $saveBtn.html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...').prop('disabled', true);
+                $('.discard-btn').prop('disabled', true);
+
+                $.ajax({
+                    url: '@Url.Action("UploadProfilePicture", "Account")',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function(response) {
+                        if (response.success) {
+                            // Update image with server URL
+                            const newImageUrl = response.imageUrl + "?t=" + new Date().getTime();
+                            $('#profileImage').attr('src', newImageUrl);
+                            originalImageSrc = newImageUrl;
+
+                            Toast.fire({
+                                icon: 'success',
+                                title: 'Profile picture updated!'
+                            });
+
+                            // Hide buttons
+                            $('#uploadActions').hide();
+                            selectedFile = null;
+                            $('#profilePictureInput').val('');
+                        } else {
+                            Toast.fire({
+                                icon: 'error',
+                                title: response.message || 'Upload failed'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'Network error occurred'
+                        });
+                    },
+                    complete: function() {
+                        $saveBtn.html(originalText).prop('disabled', false);
+                        $('.discard-btn').prop('disabled', false);
+                    }
+                });
+            };
+
+            // Discard profile picture
+            window.discardProfilePicture = function() {
+                if (originalImageSrc) {
+                    // Restore original image
+                    $('#profileImage').attr('src', originalImageSrc);
+                } else {
+                    // If we had initial, restore it
+                    const $avatar = $('.profile-avatar');
+                    $avatar.html(`
+                        <span id="profileImageInitial">@Model.Initial</span>
+                        <div class="avatar-overlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    `);
+                }
+
+                // Hide buttons and reset
+                $('#uploadActions').hide();
+                $('#profilePictureInput').val('');
+                selectedFile = null;
+            };
+
+            // Field editing functions
+            window.toggleEdit = function(fieldName) {
+                const capitalizedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+                $(`#edit${capitalizedField}`).slideDown();
+                $(`.info-field[data-field="${fieldName}"] .edit-field-btn`).hide();
+            };
+
+            window.cancelEdit = function(fieldName) {
+                const capitalizedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+
+                if (fieldName === 'city') {
+                    // Reset select to original value
+                    const originalCityId = $(`.info-field[data-field="city"]`).data('current-city-id');
+                    $('#citySelect').val(originalCityId);
+                } else {
+                    // Reset input to original value
+                    const originalValue = $(`.info-field[data-field="${fieldName}"]`).data('current-value');
+                    $(`#${fieldName}Input`).val(originalValue);
+                }
+
+                $(`#edit${capitalizedField}`).slideUp();
+                $(`.info-field[data-field="${fieldName}"] .edit-field-btn`).show();
+            };
+
+            window.saveField = function(fieldName, userId) {
+                const capitalizedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+                let newValue, newDisplayValue;
+
+                // Get value based on field type
+                if (fieldName === 'city') {
+                    newValue = $('#citySelect').val();
+                    newDisplayValue = $('#citySelect option:selected').text();
+
+                    if (!newValue || newValue == '0') {
+                        Toast.fire({
+                            icon: 'warning',
+                            title: 'Please select a city'
+                        });
+                        return;
+                    }
+
+                    // Check if value changed
+                    const originalCityId = $(`.info-field[data-field="city"]`).data('current-city-id');
+                    if (newValue == originalCityId) {
+                        cancelEdit(fieldName);
+                        return;
+                    }
+                } else {
+                    newValue = $(`#${fieldName}Input`).val().trim();
+                    const originalValue = $(`.info-field[data-field="${fieldName}"]`).data('current-value');
+
+                    // Validation
+                    if (!newValue) {
+                        Toast.fire({
+                            icon: 'warning',
+                            title: 'Please enter a value'
+                        });
+                        return;
+                    }
+
+                    if (newValue === originalValue.toString()) {
+                        cancelEdit(fieldName);
+                        return;
+                    }
+
+                    // Additional validations
+                    if (fieldName === 'phoneNumber' && newValue.length < 11) {
+                        Toast.fire({
+                            icon: 'warning',
+                            title: 'Phone number must be at least 11 digits'
+                        });
+                        return;
+                    }
+
+                    if (fieldName === 'age' && (newValue < 0 || newValue > 120)) {
+                        Toast.fire({
+                            icon: 'warning',
+                            title: 'Please enter a valid age'
+                        });
+                        return;
+                    }
+                }
+
+                // Determine the endpoint and parameter name
+                let endpoint = '';
+                let paramName = '';
+
+                switch(fieldName) {
+                    case 'firstName':
+                        endpoint = '@Url.Action("UpdateFirstName", "Account")';
+                        paramName = 'firstName';
+                        break;
+                    case 'lastName':
+                        endpoint = '@Url.Action("UpdateLastName", "Account")';
+                        paramName = 'lastName';
+                        break;
+                    case 'phoneNumber':
+                        endpoint = '@Url.Action("UpdatePhoneNumber", "Account")';
+                        paramName = 'phoneNumber';
+                        break;
+                    case 'age':
+                        endpoint = '@Url.Action("UpdateAge", "Account")';
+                        paramName = 'age';
+                        break;
+                    case 'city':
+                        endpoint = '@Url.Action("UpdateCity", "Account")';
+                        paramName = 'cityId';
+                        break;
+                    default:
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'Invalid field'
+                        });
+                        return;
+                }
+
+                // Show loading
+                const $btn = $(`#edit${capitalizedField} .form-save-btn`);
+                const originalText = $btn.html();
+                $btn.html('<span class="spinner-border spinner-border-sm"></span>').prop('disabled', true);
+
+                // Prepare data
+                const data = {
+                    userId: userId
+                };
+
+                if (fieldName === 'age') {
+                    data[paramName] = parseInt(newValue);
+                } else if (fieldName === 'city') {
+                    data[paramName] = parseInt(newValue);
+                } else {
+                    data[paramName] = newValue;
+                }
+
+                $.ajax({
+                    url: endpoint,
+                    type: 'POST',
+                    data: data,
+                    success: function(response) {
+                        if (response.success) {
+                            // Update display
+                            if (fieldName === 'phoneNumber') {
+                                $(`#${fieldName}Value`).html(`<a href="tel:${newValue}">${newValue}</a>`);
+                            } else if (fieldName === 'age') {
+                                $(`#${fieldName}Value`).text(`${newValue} years old`);
+                                $('#ageStatValue').text(newValue);
+                            } else if (fieldName === 'city') {
+                                $(`#${fieldName}Value`).text(newDisplayValue);
+                                $('#cityStatValue').text(newDisplayValue);
+                                // Update stored values
+                                $(`.info-field[data-field="city"]`).data('current-value', newDisplayValue);
+                                $(`.info-field[data-field="city"]`).data('current-city-id', newValue);
+                            } else {
+                                $(`#${fieldName}Value`).text(newValue);
+                            }
+
+                            // Update full name if first or last name changed
+                            if (fieldName === 'firstName' || fieldName === 'lastName') {
+                                const firstName = fieldName === 'firstName' ? newValue : $('#firstNameValue').text();
+                                const lastName = fieldName === 'lastName' ? newValue : $('#lastNameValue').text();
+                                $('.profile-name').text(`${firstName} ${lastName}`);
+                            }
+
+                            // Update stored value (except for city which is handled above)
+                            if (fieldName !== 'city') {
+                                $(`.info-field[data-field="${fieldName}"]`).data('current-value', newValue);
+                            }
+
+                            // Hide form
+                            cancelEdit(fieldName);
+
+                            Toast.fire({
+                                icon: 'success',
+                                title: response.message || 'Updated successfully!'
+                            });
+                        } else {
+                            Toast.fire({
+                                icon: 'error',
+                                title: response.message || 'Update failed'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'Network error occurred'
+                        });
+                        console.error('Error:', error);
+                    },
+                    complete: function() {
+                        $btn.html(originalText).prop('disabled', false);
+                    }
+                });
+            };
+        });
+    </script>
+</body>
+</html>

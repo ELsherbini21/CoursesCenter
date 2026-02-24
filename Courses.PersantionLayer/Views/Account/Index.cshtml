@@ -1,0 +1,382 @@
+﻿@{
+	Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Login & Sign Up</title>
+	<!-- Load Tailwind CSS -->
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+	<style>
+
+		/* Custom CSS for a beautiful gradient background */
+		body {
+			/* Using a gentle gradient for a modern feel */
+			background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
+		}
+
+
+		/* Custom styles for input focus */
+		.input-style:focus {
+			border-color: #667eea;
+			box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.4);
+		}
+
+
+		/* --- CRITICAL FIXES FOR SLIDER LAYOUT --- */
+		#login-container, #signup-container {
+			width: 50%;
+			box-sizing: border-box;
+			padding: 0 1rem;
+		}
+
+
+		/* Fix the initial position to show Login */
+		#form-slider {
+			transform: translateX(0);
+		}
+
+	</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-['Inter']">
+
+	<div id="auth-card" class="w-full max-w-md bg-white p-8 md:p-10 rounded-3xl shadow-2xl transition-all duration-500 ease-in-out">
+
+		<!-- Sliding Container Wrapper -->
+		<!-- This wrapper hides the overflow, ensuring only one form is visible -->
+		<div id="form-wrapper" class="overflow-hidden">
+			<!-- This slider is 200% wide and uses flex to put forms side-by-side -->
+			<div id="form-slider" class="flex w-[200%] transition-transform duration-500 ease-in-out">
+
+				<!-- Login View Container -->
+				<div id="login-container" class="flex-shrink-0">
+					<h1 class="text-3xl font-bold text-gray-800 text-center mb-6">Welcome Back</h1>
+					<p class="text-gray-500 text-center mb-8">Sign in to access your dashboard.</p>
+
+					<form id="login-form">
+						<div class="mb-5">
+							<label for="login-email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+							<input type="email" id="login-email" class="input-style w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none transition duration-150" placeholder="you@example.com" required>
+						</div>
+
+						<div class="mb-2">
+							<label for="login-password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+							<input type="password" id="login-password" class="input-style w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none transition duration-150" placeholder="••••••••" required>
+						</div>
+
+						<!-- Password Strength Analysis Feedback -->
+						<div id="password-analysis-container" class="text-sm p-2 rounded-lg my-2 hidden border">
+							<div id="analysis-loading" class="text-indigo-600">Analyzing password...</div>
+							<div id="analysis-content">
+								<span class="font-semibold text-gray-800">Strength: </span><span id="analysis-score" class="font-bold"></span>
+								<p id="analysis-feedback" class="text-xs mt-1 text-gray-600"></p>
+							</div>
+						</div>
+
+						<div class="flex justify-between items-center my-6">
+							<div class="flex items-center">
+								<input id="remember-me" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+								<label for="remember-me" class="ml-2 block text-sm text-gray-900">Remember me</label>
+							</div>
+							<a href="#" class="text-sm font-medium text-indigo-600 hover:text-indigo-500 transition duration-150">Forgot Password?</a>
+						</div>
+
+						<button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition duration-200 shadow-lg transform hover:scale-[1.01]">
+							Log In
+						</button>
+					</form>
+
+					<p class="mt-8 text-center text-sm text-gray-500">
+						Don't have an account?
+						<a href="#" id="show-signup" class="font-medium text-indigo-600 hover:text-indigo-500 transition duration-150">Sign Up</a>
+					</p>
+				</div>
+
+				<!-- Sign Up View Container -->
+				<div id="signup-container" class="flex-shrink-0">
+					<h1 class="text-3xl font-bold text-gray-800 text-center mb-6">Create Your Account</h1>
+					<p class="text-gray-500 text-center mb-8">Join us and start your journey.</p>
+
+					<form id="signup-form">
+						<div class="mb-5">
+							<label for="signup-name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+							<input type="text" id="signup-name" class="input-style w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none transition duration-150" placeholder="John Doe" required>
+						</div>
+
+						<div class="mb-5">
+							<label for="signup-email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+							<input type="email" id="signup-email" class="input-style w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none transition duration-150" placeholder="you@example.com" required>
+						</div>
+
+						<div class="mb-6">
+							<div class="flex justify-between items-center mb-2">
+								<label for="signup-password" class="block text-sm font-medium text-gray-700">Create Password</label>
+
+							</div>
+							<input type="password" id="signup-password" class="input-style w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none transition duration-150" placeholder="Must be at least 8 characters" required minlength="8">
+							<div id="password-loading" class="mt-2 text-sm text-purple-600 hidden">Generating secure password...</div>
+						</div>
+
+						<button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-xl transition duration-200 shadow-lg transform hover:scale-[1.01]">
+							Sign Up Now
+						</button>
+					</form>
+
+					<p class="mt-8 text-center text-sm text-gray-500">
+						Already have an account?
+						<a href="#" id="show-login" class="font-medium text-purple-600 hover:text-purple-500 transition duration-150">Log In</a>
+					</p>
+				</div>
+
+			</div>
+		</div>
+		<!-- End Sliding Container Wrapper -->
+		<!-- Notification/Message Box -->
+		<div id="message-box" class="fixed top-4 right-4 bg-green-500 text-white p-3 rounded-lg shadow-xl hidden transition-opacity duration-300 opacity-0 z-50">
+			<!-- Message content goes here -->
+		</div>
+
+	</div>
+
+	<script>
+		const formSlider = document.getElementById('form-slider');
+		const showSignupLink = document.getElementById('show-signup');
+		const showLoginLink = document.getElementById('show-login');
+		const loginForm = document.getElementById('login-form');
+		const signupForm = document.getElementById('signup-form');
+		const messageBox = document.getElementById('message-box');
+
+		// --- Login View Elements ---
+		const loginPasswordInput = document.getElementById('login-password');
+		const analysisContainer = document.getElementById('password-analysis-container');
+		const analysisLoading = document.getElementById('analysis-loading');
+		const analysisContent = document.getElementById('analysis-content');
+		const analysisScore = document.getElementById('analysis-score');
+		const analysisFeedback = document.getElementById('analysis-feedback');
+
+		// --- Sign Up View Elements ---
+		const generatePasswordBtn = document.getElementById('generate-password-btn');
+		const signupPasswordInput = document.getElementById('signup-password');
+		const passwordLoading = document.getElementById('password-loading');
+
+		// --- Gemini API Setup ---
+		const apiKey = "";
+		const modelName = "gemini-2.5-flash-preview-09-2025";
+		const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+		let analysisTimeout;
+
+		// Function to show a temporary message
+		function showMessage(message, type = 'success') {
+			const color = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+			messageBox.className = `fixed top-4 right-4 ${color} text-white p-3 rounded-lg shadow-xl transition-opacity duration-300 z-50`;
+			messageBox.textContent = message;
+			messageBox.classList.remove('hidden', 'opacity-0');
+			messageBox.classList.add('opacity-100');
+
+			setTimeout(() => {
+				messageBox.classList.remove('opacity-100');
+				messageBox.classList.add('opacity-0');
+				setTimeout(() => {
+					messageBox.classList.add('hidden');
+				}, 300);
+			}, 3000);
+		}
+
+		// --- Sliding Logic ---
+
+		// Function to show the Sign Up view (slide left)
+		showSignupLink.addEventListener('click', (e) => {
+			e.preventDefault();
+			formSlider.style.transform = 'translateX(-50%)';
+			analysisContainer.classList.add('hidden'); // Hide analysis when leaving login
+		});
+
+		// Function to show the Login view (slide right)
+		showLoginLink.addEventListener('click', (e) => {
+			e.preventDefault();
+			formSlider.style.transform = 'translateX(0)';
+			analysisContainer.classList.add('hidden'); // Hide analysis when returning to login
+		});
+
+		// Handle Login Submission
+		loginForm.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const email = document.getElementById('login-email').value;
+			showMessage(`Logging in with: ${email}`, 'success');
+			loginForm.reset();
+		});
+
+		// Handle Sign Up Submission
+		signupForm.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const name = document.getElementById('signup-name').value;
+			showMessage(`Account created for ${name}! Please log in.`, 'success');
+			signupForm.reset();
+
+			// Automatically switch back to the login screen after successful sign up
+			setTimeout(() => {
+				 formSlider.style.transform = 'translateX(0)';
+			}, 1000);
+		});
+
+		/**
+		 * Utility function to call the Gemini API with exponential backoff.
+		 * Requests JSON structure for analysis, raw text for password generation.
+		 */
+		async function generateContent(prompt, systemInstruction, responseSchema = null, maxRetries = 3) {
+			const payload = {
+				contents: [{ parts: [{ text: prompt }] }],
+				systemInstruction: { parts: [{ text: systemInstruction }] },
+			};
+
+			const headers = { 'Content-Type': 'application/json' };
+
+			if (responseSchema) {
+				payload.generationConfig = {
+					responseMimeType: "application/json",
+					responseSchema: responseSchema
+				};
+			}
+
+			for (let attempt = 0; attempt < maxRetries; attempt++) {
+				try {
+					const response = await fetch(apiUrl, {
+						method: 'POST',
+						headers: headers,
+						body: JSON.stringify(payload)
+					});
+
+					if (!response.ok) {
+						throw new Error(`API call failed with status: ${response.status}`);
+					}
+
+					const result = await response.json();
+
+					if (responseSchema) {
+						// Handle JSON response
+						const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+						if (jsonText) return JSON.parse(jsonText);
+					} else {
+						// Handle raw text response (password generation)
+						const text = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+						if (text) return text.replace(/^"|"$/g, '');
+					}
+					throw new Error("Received empty or malformed response from API.");
+
+				} catch (error) {
+					console.error(`Attempt ${attempt + 1} failed:`, error);
+					if (attempt === maxRetries - 1) {
+						throw new Error("Max retries reached. Failed to get Gemini content.");
+					}
+					await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
+				}
+			}
+		}
+
+		// --- Feature 1: Password Generation (Sign Up) ---
+		async function handlePasswordGeneration() {
+			passwordLoading.classList.remove('hidden');
+			generatePasswordBtn.disabled = true;
+
+			const prompt = "Generate a strong, 12-character, alphanumeric password that includes symbols and upper/lowercase letters. Output ONLY the raw password string, with absolutely no surrounding text, explanations, or quotes.";
+			const systemInstruction = "You are a secure password generator. Your sole purpose is to output a raw, secure password based on the user's request, and nothing else.";
+
+			try {
+				const generatedPassword = await generateContent(prompt, systemInstruction);
+
+				signupPasswordInput.value = generatedPassword;
+				showMessage('Secure password generated and entered!', 'success');
+
+			} catch (e) {
+				showMessage('Error generating password. Check console for details.', 'error');
+			} finally {
+				passwordLoading.classList.add('hidden');
+				generatePasswordBtn.disabled = false;
+			}
+		}
+
+		// --- Feature 2: Password Analysis (Login) ---
+		const strengthSchema = {
+			type: "OBJECT",
+			properties: {
+				"strength_score": {
+					"type": "STRING",
+					"description": "A score from 'Weak', 'Moderate', 'Strong', or 'Excellent'."
+				},
+				"feedback": {
+					"type": "STRING",
+					"description": "A short, actionable sentence or two on how to improve the password or why it's secure."
+				}
+			},
+			propertyOrdering: ["strength_score", "feedback"]
+		};
+
+		async function analyzePassword(password) {
+			analysisContainer.classList.remove('hidden');
+			analysisContent.classList.add('hidden');
+			analysisLoading.classList.remove('hidden');
+
+			const prompt = `Analyze the security and complexity of this password: "${password}". Do not use the word 'password' in your output.`;
+			const systemInstruction = "You are a security analyst. Your response must be a single JSON object based on the provided schema. Analyze the user's input for length, complexity, common patterns, and uniqueness.";
+
+			try {
+				const analysisResult = await generateContent(prompt, systemInstruction, strengthSchema);
+
+				const score = analysisResult.strength_score || 'N/A';
+				const feedback = analysisResult.feedback || 'Could not analyze.';
+
+				analysisScore.textContent = score;
+				analysisFeedback.textContent = feedback;
+
+				// Color coding the score
+				let scoreColor = 'text-gray-800';
+				if (score === 'Excellent') scoreColor = 'text-green-600';
+				else if (score === 'Strong') scoreColor = 'text-blue-600';
+				else if (score === 'Moderate') scoreColor = 'text-yellow-600';
+				else if (score === 'Weak') scoreColor = 'text-red-600';
+
+				analysisScore.className = `font-bold ${scoreColor}`;
+				analysisContainer.style.borderColor = scoreColor.replace('text-', 'border-');
+
+			} catch (e) {
+				analysisScore.textContent = 'Error';
+				analysisFeedback.textContent = 'Failed to analyze. Please try again.';
+				analysisScore.className = 'font-bold text-red-600';
+				analysisContainer.style.borderColor = 'border-red-600';
+				console.error('Password Analysis Error:', e);
+			} finally {
+				analysisLoading.classList.add('hidden');
+				analysisContent.classList.remove('hidden');
+			}
+		}
+
+		// Event listener for password input on the Login view
+		loginPasswordInput.addEventListener('input', () => {
+			clearTimeout(analysisTimeout);
+			const password = loginPasswordInput.value;
+
+			if (password.length > 5) { // Start analysis after 5 characters for efficiency
+				analysisTimeout = setTimeout(() => analyzePassword(password), 500); // Debounce
+			} else if (password.length > 0) {
+				analysisContainer.classList.remove('hidden');
+				analysisContent.classList.add('hidden');
+				analysisLoading.classList.remove('hidden');
+				analysisLoading.textContent = 'Keep typing to analyze...';
+			} else {
+				analysisContainer.classList.add('hidden');
+			}
+		});
+
+		// Event listener for the generate password button
+		if (generatePasswordBtn) {
+			generatePasswordBtn.addEventListener('click', handlePasswordGeneration);
+		}
+	</script>
+
+</body>
+</html>

@@ -1,0 +1,1814 @@
+﻿@model IEnumerable<StudentViewModel>
+@inject Courses.BussinessLogicLayer.Interfaces.IUnitOfWork unitOfWork
+@inject Microsoft.AspNetCore.Identity.UserManager<AppUser> userManager
+@inject Microsoft.AspNetCore.Identity.RoleManager<AppRole> roleManager
+
+@{
+	ViewData["Title"] = "Student Management Dashboard";
+
+	// Existing students in Student table
+	var enrolledStudents = Model?.ToList() ?? new List<StudentViewModel>();
+	var totalEnrolledStudents = enrolledStudents.Count;
+
+	// All users with Student role
+	var studentRole = await roleManager.FindByNameAsync("Student");
+	var allStudentUsers = new List<AppUser>();
+
+	if (studentRole != null)
+	{
+		allStudentUsers = (await userManager.GetUsersInRoleAsync("Student")).ToList();
+	}
+
+	// Users with Student role but NOT in Student table
+	var availableForEnrollment = new List<AppUser>();
+	var enrolledStudentUserIds = enrolledStudents.Select(s => s.AppUserId).ToList();
+
+	foreach (var user in allStudentUsers)
+	{
+		if (!enrolledStudentUserIds.Contains(user.Id))
+		{
+			availableForEnrollment.Add(user);
+		}
+	}
+
+	// Get all student courses for statistics
+	var allStudentCourseRecords = unitOfWork.Repo<StudentsCuorses>().GetAll().ToList();
+	var paidCoursesCount = allStudentCourseRecords.Count(sc => sc.IsStudentCompletePaid == true);
+	var unpaidCoursesCount = allStudentCourseRecords.Count(sc => sc.IsStudentCompletePaid == false);
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+	/* Your existing CSS remains the same, just adding these tab styles: */
+
+	/* Tab Navigation Styles */
+	.premium-tab-container {
+		background: var(--card-bg);
+		border-radius: 16px;
+		padding: 1.5rem;
+		box-shadow: var(--shadow-lg);
+		border: 1px solid var(--border);
+		margin-bottom: 2rem;
+	}
+
+	.premium-tabs {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+		flex-wrap: wrap;
+	}
+
+	.premium-tab-btn {
+		border-radius: 12px;
+		padding: 1rem 2rem;
+		font-weight: 600;
+		background: transparent;
+		border: 2px solid var(--border);
+		color: var(--text-secondary);
+		display: flex;
+		align-items: center;
+		transition: all 0.3s ease;
+		position: relative;
+		overflow: hidden;
+		flex: 1;
+		min-width: 200px;
+		justify-content: center;
+		text-align: center;
+		cursor: pointer;
+	}
+
+		.premium-tab-btn::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: var(--primary);
+			opacity: 0;
+			transition: opacity 0.3s ease;
+		}
+
+		.premium-tab-btn:hover::before {
+			opacity: 0.1;
+		}
+
+		.premium-tab-btn:hover {
+			border-color: var(--primary);
+			transform: translateY(-2px);
+		}
+
+		.premium-tab-btn.active-tab {
+			background: linear-gradient(135deg, var(--primary), var(--primary-light));
+			color: white;
+			border-color: transparent;
+			box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+		}
+
+	.tab-badge {
+		margin-left: 0.5rem;
+		padding: 0.25rem 0.75rem;
+		border-radius: 50px;
+		font-size: 0.8rem;
+		font-weight: 700;
+		background: rgba(255, 255, 255, 0.2);
+	}
+
+	/* Tab Content */
+	.tab-content {
+		display: block;
+		animation: fadeIn 0.5s ease;
+	}
+
+		.tab-content.d-none {
+			display: none !important;
+		}
+
+	/* User Card Styles */
+	.user-card {
+		background: var(--card-bg);
+		border-radius: 16px;
+		padding: 1.5rem;
+		box-shadow: var(--shadow-lg);
+		border: 2px dashed var(--border);
+		transition: all 0.3s ease;
+		margin-bottom: 1rem;
+		height: 100%;
+	}
+
+		.user-card:hover {
+			transform: translateY(-5px);
+			box-shadow: var(--shadow-xl);
+			border-color: var(--primary-light);
+		}
+
+		.user-card.border-success {
+			border-style: solid;
+			border-color: var(--success) !important;
+		}
+
+		.user-card.border-dashed {
+			border-style: dashed;
+		}
+
+	.user-card-header {
+		display: flex;
+		align-items: center;
+		margin-bottom: 1rem;
+	}
+
+	.user-avatar {
+		width: 50px;
+		height: 50px;
+		border-radius: 12px;
+		background: linear-gradient(135deg, var(--success), var(--success-light));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: white;
+		font-size: 1.5rem;
+		margin-right: 1rem;
+	}
+
+	.user-info h5 {
+		margin: 0;
+		color: var(--text-primary);
+		font-weight: 600;
+	}
+
+	.user-info p {
+		margin: 0.25rem 0 0 0;
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+	}
+
+	.add-student-btn {
+		background: linear-gradient(135deg, var(--success), var(--success-light));
+		color: white;
+		border: none;
+		padding: 0.75rem 1.5rem;
+		border-radius: 10px;
+		font-weight: 600;
+		transition: all 0.3s ease;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 100%;
+		cursor: pointer;
+	}
+
+		.add-student-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+		}
+
+	.status-badge {
+		display: inline-block;
+		padding: 0.4rem 0.8rem;
+		border-radius: 50px;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+
+	.status-active {
+		background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(34, 197, 94, 0.1));
+		color: var(--success);
+		border: 1px solid rgba(16, 185, 129, 0.3);
+	}
+
+	.status-pending {
+		background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.1));
+		color: var(--warning);
+		border: 1px solid rgba(245, 158, 11, 0.3);
+	}
+
+	/* Update Stats Cards */
+	.premium-stat-card:nth-child(2) .premium-stat-icon {
+		background: linear-gradient(135deg, var(--info), var(--info-light));
+		animation-delay: 0.5s;
+	}
+
+	.premium-stat-card:nth-child(3) .premium-stat-icon {
+		background: linear-gradient(135deg, var(--warning), var(--warning-light));
+		animation-delay: 1s;
+	}
+
+	.premium-stat-card:nth-child(4) .premium-stat-icon {
+		background: linear-gradient(135deg, var(--danger), var(--danger-light));
+		animation-delay: 1.5s;
+	}
+
+	@@keyframes fadeIn {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* Responsive Tabs */
+	@@media (max-width: 768px) {
+		.premium-tabs {
+			flex-direction: column;
+		}
+
+		.premium-tab-btn {
+			min-width: 100%;
+		}
+
+		.user-card {
+			margin-bottom: 1.5rem;
+		}
+	}
+
+	/* Root variables and existing CSS */
+	:root {
+		--primary: #6366f1;
+		--primary-dark: #4f46e5;
+		--primary-light: #818cf8;
+		--success: #10b981;
+		--success-light: #34d399;
+		--danger: #ef4444;
+		--danger-light: #f87171;
+		--warning: #f59e0b;
+		--warning-light: #fbbf24;
+		--info: #06b6d4;
+		--info-light: #22d3ee;
+		--background: #0f172a;
+		--card-bg: rgba(255, 255, 255, 0.95);
+		--text-primary: #1e293b;
+		--text-secondary: #64748b;
+		--border: #e2e8f0;
+		--shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+		--shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+		--shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+		--shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+		--glass-bg: rgba(255, 255, 255, 0.25);
+		--glass-border: rgba(255, 255, 255, 0.18);
+	}
+
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		min-height: 100vh;
+		font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		padding-bottom: 100px;
+		position: relative;
+		overflow-x: hidden;
+	}
+
+	/* Animated Background */
+	.animated-bg {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -1;
+		opacity: 0.6;
+	}
+
+	.bg-particle {
+		position: absolute;
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 50%;
+		animation: float 6s infinite ease-in-out;
+	}
+
+	/* Premium Header */
+	.premium-header {
+		background: var(--glass-bg);
+		backdrop-filter: blur(20px);
+		border: 1px solid var(--glass-border);
+		border-radius: 24px;
+		padding: 3rem 2rem;
+		margin: 2rem auto;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+		color: white;
+		text-align: center;
+		position: relative;
+		overflow: hidden;
+		animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+		.premium-header::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+			transition: left 0.5s ease;
+		}
+
+		.premium-header:hover::before {
+			left: 100%;
+		}
+
+		.premium-header h1 {
+			font-size: 3rem;
+			font-weight: 800;
+			margin-bottom: 0.5rem;
+			background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+		}
+
+		.premium-header p {
+			font-size: 1.3rem;
+			opacity: 0.9;
+			font-weight: 500;
+		}
+
+	/* Premium Stats Cards */
+	.premium-stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		gap: 2rem;
+		margin-bottom: 3rem;
+		perspective: 1000px;
+	}
+
+	.premium-stat-card {
+		background: var(--card-bg);
+		border-radius: 20px;
+		padding: 2.5rem;
+		box-shadow: var(--shadow-xl);
+		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+		border: 1px solid var(--border);
+		position: relative;
+		overflow: hidden;
+		backdrop-filter: blur(10px);
+		animation: statCardEntrance 0.6s ease-out;
+		transform-style: preserve-3d;
+	}
+
+		.premium-stat-card::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: linear-gradient(90deg, var(--primary), var(--primary-light));
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform 0.4s ease;
+		}
+
+		.premium-stat-card:hover::before {
+			transform: scaleX(1);
+		}
+
+		.premium-stat-card:hover {
+			transform: translateY(-10px) rotateX(5deg);
+			box-shadow: 0 25px 50px rgba(99, 102, 241, 0.15);
+		}
+
+	.premium-stat-icon {
+		width: 80px;
+		height: 80px;
+		border-radius: 20px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 2rem;
+		font-size: 2.5rem;
+		position: relative;
+		background: linear-gradient(135deg, var(--primary), var(--primary-light));
+		color: white;
+		animation: iconFloat 3s ease-in-out infinite;
+	}
+
+		.premium-stat-icon::after {
+			content: '';
+			position: absolute;
+			inset: -2px;
+			border-radius: 20px;
+			padding: 2px;
+			background: linear-gradient(135deg, var(--primary), var(--primary-light));
+			-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			-webkit-mask-composite: xor;
+			mask-composite: exclude;
+			opacity: 0;
+			transition: opacity 0.3s ease;
+		}
+
+	.premium-stat-card:hover .premium-stat-icon::after {
+		opacity: 1;
+	}
+
+	.premium-stat-card:nth-child(2) .premium-stat-icon {
+		background: linear-gradient(135deg, var(--info), var(--info-light));
+		animation-delay: 0.5s;
+	}
+
+	.premium-stat-card:nth-child(3) .premium-stat-icon {
+		background: linear-gradient(135deg, var(--warning), var(--warning-light));
+		animation-delay: 1s;
+	}
+
+	.stat-label {
+		font-size: 0.95rem;
+		color: var(--text-secondary);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		margin-bottom: 1rem;
+	}
+
+	.stat-value {
+		font-size: 3rem;
+		font-weight: 800;
+		color: var(--text-primary);
+		line-height: 1;
+		transition: transform 0.3s ease;
+	}
+
+	.premium-stat-card:hover .stat-value {
+		transform: scale(1.05);
+	}
+
+	/* Premium Search */
+	.premium-search-section {
+		margin-bottom: 3rem;
+		animation: fadeInUp 0.8s ease-out 0.3s both;
+	}
+
+	.premium-search-container {
+		position: relative;
+		background: var(--card-bg);
+		border-radius: 20px;
+		box-shadow: var(--shadow-xl);
+		overflow: hidden;
+		transition: all 0.3s ease;
+		border: 1px solid var(--border);
+	}
+
+		.premium-search-container:focus-within {
+			box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), var(--shadow-xl);
+			transform: translateY(-2px);
+		}
+
+	.premium-search-input {
+		width: 100%;
+		padding: 1.5rem 5rem 1.5rem 5rem;
+		border: none;
+		background: transparent;
+		font-size: 1.1rem;
+		outline: none;
+		font-weight: 500;
+		color: var(--text-primary);
+		transition: all 0.3s ease;
+	}
+
+		.premium-search-input::placeholder {
+			color: var(--text-secondary);
+			opacity: 0.7;
+		}
+
+	.premium-search-icon {
+		position: absolute;
+		left: 2rem;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 1.5rem;
+		color: var(--primary);
+		transition: all 0.3s ease;
+		z-index: 2;
+	}
+
+	.premium-search-container:focus-within .premium-search-icon {
+		color: var(--primary-dark);
+		transform: translateY(-50%) scale(1.1);
+	}
+
+	.premium-clear-search {
+		position: absolute;
+		right: 1.5rem;
+		top: 50%;
+		transform: translateY(-50%) scale(0);
+		background: var(--danger);
+		color: white;
+		border: none;
+		border-radius: 50%;
+		width: 40px;
+		height: 40px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		opacity: 0;
+		z-index: 2;
+		box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+	}
+
+		.premium-clear-search.visible {
+			transform: translateY(-50%) scale(1);
+			opacity: 1;
+		}
+
+		.premium-clear-search:hover {
+			background: var(--danger-light);
+			transform: translateY(-50%) scale(1.1);
+		}
+
+	/* Premium Table Container */
+	.premium-table-container {
+		background: var(--card-bg);
+		border-radius: 24px;
+		box-shadow: var(--shadow-xl);
+		overflow: hidden;
+		border: 1px solid var(--border);
+		animation: fadeInUp 0.8s ease-out 0.5s both;
+	}
+
+	.premium-table-header {
+		background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+		color: white;
+		padding: 2rem;
+	}
+
+		.premium-table-header h4 {
+			font-size: 1.5rem;
+			font-weight: 700;
+			margin-bottom: 0.25rem;
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.premium-table-header p {
+			margin: 0;
+			opacity: 0.9;
+			font-size: 0.95rem;
+		}
+
+	/* Premium Table */
+	.premium-table {
+		width: 100%;
+		margin: 0;
+		border-collapse: separate;
+		border-spacing: 0;
+	}
+
+		.premium-table thead {
+			background: rgba(99, 102, 241, 0.05);
+			position: sticky;
+			top: 0;
+			z-index: 10;
+		}
+
+		.premium-table th {
+			padding: 1.5rem 1.5rem;
+			font-weight: 700;
+			font-size: 0.85rem;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			color: var(--text-secondary);
+			border-bottom: 2px solid var(--border);
+			background: rgba(99, 102, 241, 0.05);
+			transition: all 0.3s ease;
+		}
+
+		.premium-table tbody tr {
+			border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+			transition: all 0.3s ease;
+			animation: rowEntrance 0.5s ease-out;
+		}
+
+			.premium-table tbody tr:hover {
+				background: linear-gradient(90deg, rgba(99, 102, 241, 0.03) 0%, rgba(99, 102, 241, 0.08) 50%, rgba(99, 102, 241, 0.03) 100%);
+				transform: translateX(8px);
+				box-shadow: 0 4px 15px rgba(99, 102, 241, 0.1);
+			}
+
+			.premium-table tbody tr.filtering-out {
+				animation: rowFadeOut 0.3s ease forwards;
+			}
+
+			.premium-table tbody tr.filtering-in {
+				animation: rowFadeIn 0.4s ease forwards;
+			}
+
+		.premium-table td {
+			padding: 1.5rem 1.5rem;
+			vertical-align: middle;
+			border-bottom: 1px solid rgba(99, 102, 241, 0.05);
+			transition: all 0.3s ease;
+		}
+
+	/* Student Avatar */
+	.premium-student-avatar {
+		width: 50px;
+		height: 50px;
+		border-radius: 12px;
+		background: linear-gradient(135deg, var(--primary), var(--primary-light));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: white;
+		font-size: 1.3rem;
+		margin-right: 1rem;
+		flex-shrink: 0;
+		transition: all 0.3s ease;
+	}
+
+		.premium-student-avatar:hover {
+			transform: scale(1.1) rotate(5deg);
+			box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+		}
+
+	.premium-student-info {
+		display: flex;
+		align-items: center;
+	}
+
+	.premium-student-name {
+		font-weight: 700;
+		color: var(--text-primary);
+		font-size: 1rem;
+		margin-bottom: 0.25rem;
+		background: linear-gradient(135deg, var(--primary), var(--primary-light));
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+	}
+
+	.premium-student-id {
+		font-size: 0.8rem;
+		color: var(--text-secondary);
+		font-weight: 500;
+	}
+
+	/* Premium Badges */
+	.premium-badge {
+		padding: 0.5rem 1rem;
+		border-radius: 50px;
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		transition: all 0.3s ease;
+		border: 2px solid transparent;
+	}
+
+		.premium-badge:hover {
+			transform: scale(1.05);
+		}
+
+	.badge-success {
+		background: linear-gradient(135deg, var(--success), var(--success-light));
+		color: white;
+		border-color: var(--success);
+	}
+
+	.badge-danger {
+		background: linear-gradient(135deg, var(--danger), var(--danger-light));
+		color: white;
+		border-color: var(--danger);
+	}
+
+	.badge-warning {
+		background: linear-gradient(135deg, var(--warning), var(--warning-light));
+		color: white;
+		border-color: var(--warning);
+	}
+
+	/* Premium Action Buttons */
+	.premium-action-btn {
+		width: 40px;
+		height: 40px;
+		border-radius: 10px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border: 2px solid transparent;
+		background: rgba(99, 102, 241, 0.1);
+		transition: all 0.3s ease;
+		font-size: 1rem;
+		cursor: pointer;
+		position: relative;
+		overflow: hidden;
+	}
+
+		.premium-action-btn::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: var(--primary);
+			opacity: 0;
+			transition: opacity 0.3s ease;
+		}
+
+		.premium-action-btn:hover::before {
+			opacity: 0.1;
+		}
+
+		.premium-action-btn:hover {
+			transform: translateY(-2px) scale(1.05);
+			box-shadow: 0 6px 15px rgba(99, 102, 241, 0.2);
+			border-color: var(--primary);
+		}
+
+	/* Results Badge */
+	.premium-results-badge {
+		text-align: center;
+		margin: 2rem auto;
+		display: inline-block;
+		padding: 1rem 2rem;
+		background: var(--card-bg);
+		border-radius: 50px;
+		font-weight: 700;
+		color: var(--text-primary);
+		box-shadow: var(--shadow-md);
+		font-size: 1rem;
+		border: 2px solid var(--border);
+		transition: all 0.3s ease;
+	}
+
+		.premium-results-badge.searching {
+			background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.2) 50%, rgba(99, 102, 241, 0.1) 100%);
+			background-size: 200% 100%;
+			animation: shimmer 1.5s infinite;
+			border-color: var(--primary-light);
+		}
+
+	/* Empty States */
+	.premium-empty-state {
+		padding: 5rem 3rem;
+		background: var(--card-bg);
+		border-radius: 25px;
+		border: 2px dashed var(--border);
+		text-align: center;
+		animation: pulse 2s infinite;
+	}
+
+	.premium-empty-icon {
+		font-size: 5rem;
+		color: var(--text-secondary);
+		opacity: 0.5;
+		margin-bottom: 2rem;
+		display: inline-block;
+		animation: iconFloat 3s ease-in-out infinite;
+	}
+
+	/* Premium Animations */
+	@@keyframes slideInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@@keyframes statCardEntrance {
+		from {
+			opacity: 0;
+			transform: translateY(50px) scale(0.9);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@@keyframes iconFloat {
+		0%, 100% {
+			transform: translateY(0);
+		}
+
+		50% {
+			transform: translateY(-5px);
+		}
+	}
+
+	@@keyframes fabEntrance {
+		0% {
+			opacity: 0;
+			transform: scale(0) rotate(-180deg);
+		}
+
+		50% {
+			transform: scale(1.1) rotate(10deg);
+		}
+
+		100% {
+			opacity: 1;
+			transform: scale(1) rotate(0);
+		}
+	}
+
+	@@keyframes float {
+		0%, 100% {
+			transform: translateY(0) translateX(0);
+		}
+
+		25% {
+			transform: translateY(-20px) translateX(10px);
+		}
+
+		50% {
+			transform: translateY(-40px) translateX(-10px);
+		}
+
+		75% {
+			transform: translateY(-20px) translateX(-10px);
+		}
+	}
+
+	@@keyframes shimmer {
+		0% {
+			background-position: -200% 0;
+		}
+
+		100% {
+			background-position: 200% 0;
+		}
+	}
+
+	@@keyframes rowEntrance {
+		from {
+			opacity: 0;
+			transform: translateX(-20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	@@keyframes rowFadeOut {
+		to {
+			opacity: 0;
+			transform: translateX(-20px);
+		}
+	}
+
+	@@keyframes rowFadeIn {
+		from {
+			opacity: 0;
+			transform: translateX(-20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	/* Responsive Design */
+	@@media (max-width: 768px) {
+		.premium-header h1 {
+			font-size: 2.2rem;
+		}
+
+		.premium-stats {
+			grid-template-columns: 1fr;
+		}
+
+		.premium-table-container {
+			overflow-x: auto;
+		}
+
+		.premium-table {
+			min-width: 800px;
+		}
+
+		.premium-fab {
+			width: 65px;
+			height: 65px;
+			bottom: 2rem;
+			right: 2rem;
+		}
+	}
+</style>
+
+<!-- Animated Background -->
+<div class="animated-bg" id="animatedBg"></div>
+
+<div class="container-fluid px-4 px-md-5">
+	<!-- Premium Header -->
+	<div class="row justify-content-center">
+		<div class="col-12 col-xxl-10">
+			<div class="premium-header">
+				<i class="bi bi-people-fill mb-3" style="font-size: 4.5rem; opacity: 0.9;"></i>
+				<h1>Student Management Hub</h1>
+				<p>Manage student enrollment and track course participation</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Enhanced Stats Cards -->
+	<div class="row justify-content-center">
+		<div class="col-12 col-xxl-10">
+			<div class="premium-stats">
+				<div class="premium-stat-card">
+					<div class="premium-stat-icon">
+						<i class="bi bi-people-fill"></i>
+					</div>
+					<div class="stat-label">Enrolled Students</div>
+					<div class="stat-value" id="enrolledStudentsStat">@totalEnrolledStudents</div>
+					<div class="stat-subtitle">Registered in system</div>
+				</div>
+				<div class="premium-stat-card">
+					<div class="premium-stat-icon" style="background: linear-gradient(135deg, var(--info), var(--info-light));">
+						<i class="bi bi-person-plus"></i>
+					</div>
+					<div class="stat-label">Available Users</div>
+					<div class="stat-value" id="availableUsersStat">@availableForEnrollment.Count</div>
+					<div class="stat-subtitle">Ready to enroll</div>
+				</div>
+				<div class="premium-stat-card">
+					<div class="premium-stat-icon" style="background: linear-gradient(135deg, var(--warning), var(--warning-light));">
+						<i class="bi bi-check-circle-fill"></i>
+					</div>
+					<div class="stat-label">Paid Courses</div>
+					<div class="stat-value" id="paidCountStat">@paidCoursesCount</div>
+					<div class="stat-subtitle">Fully paid</div>
+				</div>
+				<div class="premium-stat-card">
+					<div class="premium-stat-icon" style="background: linear-gradient(135deg, var(--danger), var(--danger-light));">
+						<i class="bi bi-exclamation-circle-fill"></i>
+					</div>
+					<div class="stat-label">Unpaid Courses</div>
+					<div class="stat-value" id="unpaidCountStat">@unpaidCoursesCount</div>
+					<div class="stat-subtitle">Pending payment</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Tab Navigation -->
+	<div class="row justify-content-center">
+		<div class="col-12 col-xxl-10">
+			<div class="premium-tab-container">
+				<div class="premium-tabs">
+					<button class="premium-tab-btn active-tab" id="tabEnrolledStudents">
+						<i class="bi bi-person-check me-2"></i>
+						Enrolled Students
+						<span class="tab-badge">@totalEnrolledStudents</span>
+					</button>
+					<button class="premium-tab-btn" id="tabAvailableStudents">
+						<i class="bi bi-person-plus me-2"></i>
+						Available Users
+						<span class="tab-badge">@availableForEnrollment.Count</span>
+					</button>
+					<button class="premium-tab-btn" id="tabAllStudents">
+						<i class="bi bi-people me-2"></i>
+						All Student Users
+						<span class="tab-badge">@allStudentUsers.Count</span>
+					</button>
+				</div>
+
+				<!-- Tab 1: Enrolled Students -->
+				<div id="enrolledStudentsTab" class="tab-content">
+					<!-- Premium Search Section -->
+					<div class="premium-search-section">
+						<div class="search-wrapper">
+							<div class="premium-search-container">
+								<i class="bi bi-search premium-search-icon"></i>
+								<input type="text"
+									   id="studentSearch"
+									   class="premium-search-input"
+									   placeholder="Search enrolled students by name or email..."
+									   autocomplete="off">
+								<button class="premium-clear-search" id="clearSearchBtn">
+									<i class="bi bi-x-lg"></i>
+								</button>
+							</div>
+						</div>
+						<div class="text-center">
+							<div class="premium-results-badge" id="resultsBadge">
+								Showing <strong id="visibleCount">@totalEnrolledStudents</strong> of <strong id="totalCount">@totalEnrolledStudents</strong> enrolled students
+							</div>
+						</div>
+					</div>
+
+					<!-- Premium Table Section -->
+					<div class="premium-table-container">
+						<div class="premium-table-header">
+							<h4>
+								<i class="bi bi-table"></i>
+								Student Roster
+							</h4>
+							<p>Complete list of all enrolled students with their details</p>
+						</div>
+
+						<div class="table-responsive">
+							<table class="premium-table">
+								<thead>
+									<tr>
+										<th class="align-middle" style="width: 20%;">
+											<span class="d-inline-flex align-items-center gap-2">
+												<i class="bi bi-person-fill"></i> Student
+											</span>
+										</th>
+
+										<th class="align-middle" style="width: 20%;">
+											<span class="d-inline-flex align-items-center gap-2">
+												<i class="bi bi-envelope-fill"></i> Contact
+											</span>
+										</th>
+
+										<th class="text-center align-middle" style="width: 15%;">
+											<span class="d-inline-flex align-items-center gap-2 justify-content-center">
+												<i class="bi bi-journal-bookmark-fill"></i> Courses
+											</span>
+										</th>
+
+										<th class="text-center align-middle" style="width: 15%;">
+											<span class="d-inline-flex align-items-center gap-2 justify-content-center">
+												<i class="bi bi-credit-card"></i> Status
+											</span>
+										</th>
+
+										<th class="text-center align-middle" style="width: 18%;">
+											<span class="d-inline-flex align-items-center gap-2 justify-content-center">
+												<i class="bi bi-gear-fill"></i> Actions
+											</span>
+										</th>
+									</tr>
+								</thead>
+
+								<tbody id="studentTableBody">
+									@if (enrolledStudents.Any())
+									{
+										@foreach (var student in enrolledStudents)
+										{
+											var studentCourseRecords = unitOfWork.Repo<StudentsCuorses>().GetAll().Where(sc => sc.StudentId == student.Id).ToList();
+											var isFullyPaid = studentCourseRecords.Any() && studentCourseRecords.All(sc => sc.IsStudentCompletePaid == true);
+
+											<tr class="student-row" data-id="@student.Id" data-name="@student.Name.ToLower()" data-email="@student.Email.ToLower()">
+												<td>
+													<div class="premium-student-info">
+														<div class="premium-student-avatar">
+															@if (!string.IsNullOrEmpty(student.ImageUrlPath))
+															{
+																<img src="@student.ImageUrlPath" alt="@student.Name" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+															}
+															else
+															{
+																<i class="bi bi-person-fill"></i>
+															}
+														</div>
+														<div>
+															<div class="premium-student-name">@student.Name</div>
+														</div>
+													</div>
+												</td>
+												<td>
+													<div class="mb-2">
+														<a href="mailto:@student.Email" class="text-decoration-none" style="color: var(--primary); font-weight: 600;">
+															@student.Email
+														</a>
+													</div>
+													<div style="color: var(--text-secondary); font-size: 0.9rem;">
+														<i class="bi bi-telephone me-1"></i>@student.PhoneNumber
+													</div>
+												</td>
+												<td class="text-center">
+													<span class="premium-badge badge-warning">
+														<i class="bi bi-journal-text"></i>
+														@(studentCourseRecords.Count)
+													</span>
+												</td>
+												<td class="text-center">
+													@if (isFullyPaid)
+													{
+														<span class="premium-badge badge-success">
+															<i class="bi bi-check-circle-fill"></i>Paid
+														</span>
+													}
+													else
+													{
+														<span class="premium-badge badge-danger">
+															<i class="bi bi-x-circle-fill"></i>Unpaid
+														</span>
+													}
+												</td>
+												<td>
+													<div class="d-flex gap-2 justify-content-center">
+														<a asp-action="Details" asp-route-id="@student.Id"
+														   class="premium-action-btn btn-info"
+														   title="View Details">
+															<i class="bi bi-info-circle"></i>
+														</a>
+														<a asp-action="Edit" asp-route-id="@student.Id"
+														   class="premium-action-btn btn-warning"
+														   title="Edit Student">
+															<i class="bi bi-pencil-square"></i>
+														</a>
+														<a asp-action="AddCourse" asp-route-id="@student.Id"
+														   class="premium-action-btn btn-success"
+														   title="Assign Course">
+															<i class="bi bi-journal-plus"></i>
+														</a>
+														<button class="premium-action-btn btn-danger delete-btn"
+																data-id="@student.Id"
+																data-name="@student.Name"
+																title="Delete Student">
+															<i class="bi bi-trash"></i>
+														</button>
+													</div>
+												</td>
+											</tr>
+										}
+									}
+								</tbody>
+							</table>
+						</div>
+
+						<!-- No Results State -->
+						<div class="no-results-state text-center py-5 d-none" id="noResultsState">
+							<i class="bi bi-search premium-empty-icon"></i>
+							<h4 class="text-dark mb-3">No Students Found</h4>
+							<p class="text-muted">No enrolled students match your search</p>
+						</div>
+					</div>
+
+					<!-- Initial Empty State -->
+					<div id="initialEmptyState" class="col-12 mt-5 @(enrolledStudents.Any() ? "d-none" : "")">
+						<div class="premium-empty-state">
+							<i class="bi bi-person-plus premium-empty-icon"></i>
+							<h2 class="fw-bold text-dark mb-3">No Students Enrolled Yet</h2>
+							<p class="text-muted fs-5 mb-4">Switch to Available Users tab to enroll students</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Tab 2: Available Users -->
+				<div id="availableStudentsTab" class="tab-content d-none">
+					<div class="text-center mb-4">
+						<h3 class="text-primary mb-3">
+							<i class="bi bi-person-plus me-2"></i>
+							Available Student Users
+						</h3>
+						<p class="text-muted">These users have Student role but are not enrolled as students yet</p>
+					</div>
+
+					@if (availableForEnrollment.Any())
+					{
+						<div class="row">
+							@foreach (var user in availableForEnrollment)
+							{
+								<div class="col-md-6 col-lg-4 mb-4">
+									<div class="user-card">
+										<div class="user-card-header">
+											<div class="user-avatar">
+												@if (!string.IsNullOrEmpty(user.ProfilePicturePath))
+												{
+													<img src="@user.ProfilePicturePath" alt="@user.UserName" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+												}
+												else
+												{
+													<i class="bi bi-person-fill"></i>
+												}
+											</div>
+											<div class="user-info">
+												<h5>@user.UserName</h5>
+												<p>@user.Email</p>
+												<span class="status-badge status-pending">
+													<i class="bi bi-clock me-1"></i>Not Enrolled
+												</span>
+											</div>
+										</div>
+
+										<div class="mt-3">
+											<button class="add-student-btn w-100"
+													data-user-id="@user.Id"
+													data-user-name="@user.UserName"
+													data-user-email="@user.Email"
+													data-user-phone="@user.PhoneNumber">
+												<i class="bi bi-plus-circle"></i>
+												Enroll as Student
+											</button>
+										</div>
+									</div>
+								</div>
+							}
+						</div>
+					}
+					else
+					{
+						<div class="premium-empty-state">
+							<i class="bi bi-person-check premium-empty-icon"></i>
+							<h2 class="fw-bold text-dark mb-3">All Users Enrolled</h2>
+							<p class="text-muted fs-5 mb-4">All users with Student role are already enrolled</p>
+						</div>
+					}
+				</div>
+
+				<!-- Tab 3: All Student Users -->
+				<div id="allStudentsTab" class="tab-content d-none">
+					<div class="text-center mb-4">
+						<h3 class="text-primary mb-3">
+							<i class="bi bi-people me-2"></i>
+							All Student Role Users
+						</h3>
+						<p class="text-muted">All users with Student role, including enrolled and not enrolled</p>
+					</div>
+
+					@if (allStudentUsers.Any())
+					{
+						<div class="row">
+							@foreach (var user in allStudentUsers)
+							{
+								var isEnrolled = enrolledStudentUserIds.Contains(user.Id);
+								var studentInfo = enrolledStudents.FirstOrDefault(s => s.AppUserId == user.Id);
+
+								<div class="col-md-6 col-lg-4 mb-4">
+									<div class="user-card @(isEnrolled ? "border-success" : "border-dashed")">
+										<div class="user-card-header">
+											<div class="user-avatar" style="@(isEnrolled ? "background: linear-gradient(135deg, var(--success), var(--success-light));" : "background: linear-gradient(135deg, var(--warning), var(--warning-light));")">
+												@if (!string.IsNullOrEmpty(user.ProfilePicturePath))
+												{
+													<img src="@user.ProfilePicturePath" alt="@user.UserName" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+												}
+												else
+												{
+													<i class="bi bi-person-fill"></i>
+												}
+											</div>
+											<div class="user-info">
+												<h5>@user.UserName</h5>
+												<p>@user.Email</p>
+												@if (isEnrolled && studentInfo != null)
+												{
+													<span class="status-badge status-active">
+														<i class="bi bi-check-circle me-1"></i>Enrolled
+													</span>
+												}
+												else
+												{
+													<span class="status-badge status-pending">
+														<i class="bi bi-clock me-1"></i>Not Enrolled
+													</span>
+												}
+											</div>
+										</div>
+
+										<div class="mt-3">
+											@if (isEnrolled)
+											{
+												<div class="mb-3">
+													<small class="text-muted">Currently enrolled as:</small>
+													<div class="fw-bold text-success">@studentInfo?.Name</div>
+												</div>
+												<div class="d-flex gap-2">
+													<a href="@Url.Action("Edit", "Student", new { id = studentInfo?.Id })"
+													   class="btn btn-outline-warning flex-fill">
+														<i class="bi bi-pencil me-1"></i>Edit
+													</a>
+													<button class="btn btn-outline-danger remove-student-trigger-btn"
+															data-user-id="@user.Id"
+															data-student-id="@studentInfo?.Id"
+															data-student-name="@user.UserName">
+														<i class="bi bi-x-circle me-1"></i>Unenroll
+													</button>
+												</div>
+											}
+											else
+											{
+												<button class="add-student-btn w-100"
+														data-user-id="@user.Id"
+														data-user-name="@user.UserName"
+														data-user-email="@user.Email"
+														data-user-phone="@user.PhoneNumber">
+													<i class="bi bi-plus-circle"></i>
+													Enroll as Student
+												</button>
+											}
+										</div>
+									</div>
+								</div>
+							}
+						</div>
+					}
+					else
+					{
+						<div class="premium-empty-state">
+							<i class="bi bi-person-x premium-empty-icon"></i>
+							<h2 class="fw-bold text-dark mb-3">No Student Users</h2>
+							<p class="text-muted fs-5 mb-4">No users have been assigned the Student role yet</p>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+					<i class="bi bi-exclamation-triangle-fill"></i>
+					Confirm Deletion
+				</h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+			</div>
+			<div class="modal-body">
+				<p class="mb-3">Are you sure you want to permanently delete this student?</p>
+				<div class="alert alert-danger d-flex align-items-start mb-0" role="alert">
+					<i class="bi bi-info-circle-fill me-2 mt-1"></i>
+					<div>
+						<strong class="d-block mb-1" id="studentNameModal"></strong>
+						<small>This action cannot be undone. All associated data will be permanently deleted.</small>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-rounded" data-bs-dismiss="modal">
+					Cancel
+				</button>
+				<button type="button" class="btn btn-danger btn-rounded" id="confirmDeleteBtn">
+					<i class="bi bi-trash-fill me-2"></i>Delete Student
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+					<i class="bi bi-person-plus-fill text-success me-2"></i>
+					Enroll as Student
+				</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<div class="modal-body">
+				<input type="hidden" id="addUserId">
+				<p class="mb-3">
+					Enroll user as student:
+					<strong id="addUserName" class="text-primary"></strong>
+				</p>
+				<div class="alert alert-info">
+					<i class="bi bi-info-circle me-2"></i>
+					This will create a student record for the selected user.
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+					<i class="bi bi-x-circle me-1"></i>Cancel
+				</button>
+				<button type="button" class="btn btn-success" id="confirmAddStudentBtn">
+					<i class="bi bi-check-circle me-2"></i>Enroll Student
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+	<script>
+		$(document).ready(function () {
+			// Create animated background particles
+			function createBackgroundParticles() {
+				const container = $('#animatedBg');
+				const particleCount = 15;
+
+				container.empty();
+
+				for (let i = 0; i < particleCount; i++) {
+					const particle = $('<div class="bg-particle"></div>');
+					const size = Math.random() * 100 + 50;
+					const posX = Math.random() * 100;
+					const posY = Math.random() * 100;
+					const delay = Math.random() * 6;
+					const duration = Math.random() * 8 + 4;
+
+					particle.css({
+						width: `${size}px`,
+						height: `${size}px`,
+						left: `${posX}%`,
+						top: `${posY}%`,
+						animationDelay: `${delay}s`,
+						animationDuration: `${duration}s`
+					});
+
+					container.append(particle);
+				}
+			}
+
+			createBackgroundParticles();
+
+			// Initialize Toast
+			const Toast = Swal.mixin({
+				toast: true,
+				position: 'top-end',
+				showConfirmButton: false,
+				timer: 4000,
+				timerProgressBar: true,
+				background: 'linear-gradient(135deg, var(--primary), var(--primary-light))',
+				color: 'white',
+				iconColor: 'white',
+				didOpen: (toast) => {
+					toast.addEventListener('mouseenter', Swal.stopTimer)
+					toast.addEventListener('mouseleave', Swal.resumeTimer)
+				}
+			});
+
+			// Tab Switching Function
+			function switchTab(tabName) {
+				console.log('Switching to tab:', tabName);
+
+				// Hide all tab contents
+				$('#enrolledStudentsTab, #availableStudentsTab, #allStudentsTab').addClass('d-none');
+
+				// Remove active class from all tab buttons
+				$('#tabEnrolledStudents, #tabAvailableStudents, #tabAllStudents').removeClass('active-tab');
+
+				// Show selected tab content
+				$(`#${tabName}Tab`).removeClass('d-none');
+
+				// Add active class to clicked tab button
+				if (tabName === 'enrolledStudents') {
+					$('#tabEnrolledStudents').addClass('active-tab');
+				} else if (tabName === 'availableStudents') {
+					$('#tabAvailableStudents').addClass('active-tab');
+				} else if (tabName === 'allStudents') {
+					$('#tabAllStudents').addClass('active-tab');
+				}
+			}
+
+			// Tab button click handlers
+			$('#tabEnrolledStudents').on('click', function() {
+				switchTab('enrolledStudents');
+			});
+
+			$('#tabAvailableStudents').on('click', function() {
+				switchTab('availableStudents');
+			});
+
+			$('#tabAllStudents').on('click', function() {
+				switchTab('allStudents');
+			});
+
+			// Initialize with enrolled students tab
+			switchTab('enrolledStudents');
+
+			// Search Functionality (for enrolled students tab)
+			const $search = $("#studentSearch");
+			const $clearSearchBtn = $("#clearSearchBtn");
+			const $totalCount = $("#totalCount");
+			const $visibleCount = $("#visibleCount");
+			const $resultsBadge = $("#resultsBadge");
+
+			function performSearch() {
+				const searchValue = $search.val().toLowerCase().trim();
+				let visibleCount = 0;
+
+				// Show/hide clear button
+				if (searchValue.length > 0) {
+					$('#clearSearchBtn').addClass('visible');
+					$('.premium-search-container').addClass('searching');
+				} else {
+					$('#clearSearchBtn').removeClass('visible');
+					$('.premium-search-container').removeClass('searching');
+				}
+
+				$resultsBadge.addClass('searching');
+
+				setTimeout(() => {
+					$(".student-row").each(function () {
+						const $row = $(this);
+						const studentName = $row.data('name');
+						const studentEmail = $row.data('email') || '';
+
+						const matches = studentName.includes(searchValue) ||
+									   studentEmail.includes(searchValue);
+
+						if (matches) {
+							$row.show().addClass('filtering-in').removeClass('filtering-out');
+							visibleCount++;
+						} else {
+							$row.addClass('filtering-out').removeClass('filtering-in');
+							setTimeout(() => $row.hide(), 400);
+						}
+					});
+
+					// Update results
+					$visibleCount.text(visibleCount);
+					$resultsBadge.html(`Showing <strong>${visibleCount}</strong> of <strong>${$(".student-row").length}</strong> students`);
+					$resultsBadge.removeClass('searching');
+
+					// Show/hide no results state
+					if (searchValue.length > 0 && visibleCount === 0) {
+						$('#noResultsState').removeClass('d-none');
+					} else {
+						$('#noResultsState').addClass('d-none');
+					}
+				}, 200);
+			}
+
+			// Search event listeners
+			$search.on("input", performSearch);
+			$clearSearchBtn.on("click", function () {
+				$search.val('').focus();
+				performSearch();
+				$('.premium-search-container').addClass('clearing');
+				setTimeout(() => $('.premium-search-container').removeClass('clearing'), 600);
+			});
+
+			// Add Student functionality
+			$(document).on('click', '.add-student-btn', function() {
+				const $btn = $(this);
+				const userId = $btn.data('user-id');
+				const userName = $btn.data('user-name');
+
+				// Store data in modal
+				$('#addUserId').val(userId);
+				$('#addUserName').text(userName);
+
+				// Show modal
+				$('#addStudentModal').modal('show');
+			});
+
+			// Confirm Add Student
+			$('#confirmAddStudentBtn').click(function() {
+				const userId = $('#addUserId').val();
+				const userName = $('#addUserName').text();
+
+				if (!userId) {
+					Toast.fire({
+						icon: 'warning',
+						title: 'User ID not found!'
+					});
+					return;
+				}
+
+				// Show loading state
+				const $btn = $(this);
+				const originalText = $btn.html();
+				$btn.html('<span class="spinner-border spinner-border-sm me-2"></span> Enrolling...');
+				$btn.prop('disabled', true);
+
+				$.ajax({
+					url: '@Url.Action("AddUserAsStudent", "Student")',
+					type: 'POST',
+					data: {
+						userId: userId
+					},
+					success: function(response) {
+						if (response.success) {
+							Toast.fire({
+								icon: 'success',
+								title: `Student "${userName}" enrolled successfully!`
+							});
+							$('#addStudentModal').modal('hide');
+
+							// Reload page to update views
+							setTimeout(() => location.reload(), 1500);
+						} else {
+							Toast.fire({
+								icon: 'error',
+								title: response.message || 'Failed to enroll student.'
+							});
+						}
+					},
+					error: function(xhr, status, error) {
+						console.error('Add student error:', error);
+						Toast.fire({
+							icon: 'error',
+							title: 'Network error occurred. Please try again.'
+						});
+					},
+					complete: function() {
+						// Reset button
+						$btn.html(originalText);
+						$btn.prop('disabled', false);
+					}
+				});
+			});
+
+			// Remove Student (but keep in Users)
+			$(document).on('click', '.remove-student-trigger-btn', function() {
+				const $btn = $(this);
+				const studentId = $btn.data('student-id');
+				const userId = $btn.data('user-id');
+				const studentName = $btn.data('student-name');
+
+				Swal.fire({
+					title: 'Unenroll Student',
+					html: `Unenroll <strong>${studentName}</strong> from the student system?<br><small class="text-muted">They will still have Student role but won't be enrolled.</small>`,
+					icon: 'warning',
+					showCancelButton: true,
+					confirmButtonColor: 'var(--warning)',
+					cancelButtonColor: 'var(--text-secondary)',
+					confirmButtonText: 'Yes, Unenroll!',
+					cancelButtonText: 'Cancel',
+					background: 'var(--card-bg)',
+					color: 'var(--text-primary)'
+				}).then((result) => {
+					if (result.isConfirmed) {
+						$.post('@Url.Action("RemoveStudent", "Student")', {
+							studentId: studentId,
+							userId: userId
+						}).done(function(response) {
+							if (response.success) {
+								Toast.fire({
+									icon: 'success',
+									title: `Student unenrolled successfully!`
+								});
+								setTimeout(() => location.reload(), 1500);
+							} else {
+								Toast.fire({
+									icon: 'error',
+									title: response.message || 'Failed to unenroll student.'
+								});
+							}
+						}).fail(function() {
+							Toast.fire({
+								icon: 'error',
+								title: 'Network error occurred.'
+							});
+						});
+					}
+				});
+			});
+
+			// Delete Student (Completely remove from Student table)
+			let deleteId = null;
+			const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+			$(document).on('click', '.delete-btn', function() {
+				deleteId = $(this).data('id');
+				const studentName = $(this).data('name');
+				$('#studentNameModal').text(studentName);
+				deleteModal.show();
+			});
+
+			$('#confirmDeleteBtn').on('click', function() {
+				if (!deleteId) return;
+
+				const $deleteBtn = $(this);
+				const $studentRow = $(`.student-row[data-id="${deleteId}"]`);
+				const studentName = $studentRow.find('.premium-student-name').text();
+
+				// Disable button and show loading
+				$deleteBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Deleting...');
+
+				const token = $('input[name="__RequestVerificationToken"]').val();
+
+				$.ajax({
+					url: '/Student/ConfirmDelete',
+					type: 'POST',
+					data: {
+						id: deleteId,
+						__RequestVerificationToken: token
+					},
+					success: function(response) {
+						// Animate removal with premium effect
+						$studentRow.addClass('filtering-out');
+
+						setTimeout(() => {
+							$studentRow.remove();
+
+							// Show success toast
+							Toast.fire({
+								icon: 'success',
+								title: `Student "${studentName}" deleted successfully!`
+							});
+
+							// Update stats and check if table is now empty
+							updateStats();
+
+							// Check if all students are gone
+							if ($('.student-row').length === 0) {
+								window.location.reload();
+							} else {
+								performSearch(); // Update counts
+							}
+						}, 300);
+
+						deleteModal.hide();
+					},
+					error: function(xhr) {
+						const errorMsg = xhr.responseJSON?.message || 'Failed to delete student. Please try again.';
+						Toast.fire({
+							icon: 'error',
+							title: errorMsg
+						});
+						deleteModal.hide();
+					},
+					complete: function() {
+						$deleteBtn.prop('disabled', false).html('<i class="bi bi-trash-fill me-2"></i>Delete Student');
+						deleteId = null;
+					}
+				});
+			});
+
+			// Update statistics
+			function updateStats() {
+				const remainingStudents = $('.student-row').length;
+				$('#enrolledStudentsStat').text(remainingStudents);
+				$('#totalCount').text(remainingStudents);
+				$('#visibleCount').text(remainingStudents);
+			}
+
+			// Keyboard shortcuts
+			$(document).on('keydown', function (e) {
+				// Ctrl/Cmd + K to focus search
+				if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+					e.preventDefault();
+					$search.focus();
+					$('.premium-search-container').addClass('keyboard-focus');
+					setTimeout(() => $('.premium-search-container').removeClass('keyboard-focus'), 1000);
+				}
+				// Escape to clear search
+				if (e.key === 'Escape' && $search.is(':focus')) {
+					$search.val('').blur();
+					performSearch();
+				}
+			});
+		});
+	</script>
+}

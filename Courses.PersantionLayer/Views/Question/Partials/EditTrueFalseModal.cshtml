@@ -1,0 +1,94 @@
+﻿@* @model int 
+    
+<!-- Edit True/False Modal -->
+<div class="modal fade" id="EdittrueFalseModal" tabindex="-1" aria-hidden="true">
+	<partial name="Partials/TrueFalseModal.cshtml" model="@" />
+</div>
+
+<!-- True/False Modal -->
+<div class="modal fade" id="trueFalseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <form asp-controller="Question" asp-action="Create" method="post">
+                <div class="modal-header text-white border-0" style="background: var(--success-gradient); border-radius: 20px 20px 0 0;">
+                    <h4 class="modal-title fw-bold">
+                        <i class="bi bi-plus-circle me-2"></i> Create True/False Question
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" asp-for="ExamId" />
+                    <input type="hidden" asp-for="ExamName" />
+
+                    <div class="mb-4">
+                        <label asp-for="Body" class="form-label fw-semibold fs-5">
+                            <i class="bi bi-chat-quote text-primary me-2"></i>Question Text
+                        </label>
+                        <textarea asp-for="Body" class="form-control form-control-lg" rows="4"
+                                  placeholder="Enter your True/False question here..."
+                                  style="border-radius: 15px; border: 2px solid #e9ecef;"></textarea>
+                        <span asp-validation-for="Body" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Mark" class="form-label fw-semibold fs-5">
+                            <i class="bi bi-award text-warning me-2"></i>Points Value
+                        </label>
+                        <input asp-for="Mark" type="number" class="form-control form-control-lg"
+                               min="1" max="100" placeholder="Enter points (1-100)"
+                               style="border-radius: 15px; border: 2px solid #e9ecef;" />
+                        <span asp-validation-for="Mark" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-5 mb-3">
+                            <i class="bi bi-check-circle text-success me-2"></i>Correct Answer
+                        </label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check p-4 border-2 rounded-4" style="border-color: #28a745;">
+                                    <input class="form-check-input me-3"
+                                           type="radio"
+                                           asp-for="RightAnswer"
+                                           id="answerTrue"
+                                           value="True"
+                                           style="transform: scale(1.5);">
+                                    <label class="form-check-label fw-bold fs-5" for="answerTrue">
+                                        <i class="bi bi-check-circle-fill text-success me-2 fs-4"></i>
+                                        <span class="text-success">TRUE</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-4 border-2 rounded-4" style="border-color: #dc3545;">
+                                    <input class="form-check-input me-3"
+                                           type="radio"
+                                           asp-for="RightAnswer"
+                                           id="answerFalse"
+                                           value="False"
+                                           style="transform: scale(1.5);">
+                                    <label class="form-check-label fw-bold fs-5" for="answerFalse">
+                                        <i class="bi bi-x-circle-fill text-danger me-2 fs-4"></i>
+                                        <span class="text-danger">FALSE</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <span asp-validation-for="RightAnswer" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4">
+                    <button type="button" class="btn btn-light btn-lg px-4 rounded-pill" data-bs-dismiss="modal">
+                        <i class="bi bi-x me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success btn-lg px-5 rounded-pill shadow">
+                        <i class="bi bi-check-lg me-2"></i> Save Question
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+ *@
+
+                <h2> i am partial of t f </h2>

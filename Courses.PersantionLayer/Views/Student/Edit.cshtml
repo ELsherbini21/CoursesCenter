@@ -1,0 +1,813 @@
+﻿@model StudentsCoursePaymentViewModel
+
+@inject Courses.BussinessLogicLayer.Interfaces.IUnitOfWork unitOfWork
+@inject Microsoft.AspNetCore.Identity.UserManager<AppUser> userManager
+
+@{
+    ViewData["Title"] = "Edit Student Payment";
+    var allTeacherCourses = unitOfWork.Repo<Courses.DataAccessLayer.Models.Teacher>().GetAll();
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #818cf8;
+        --success: #10b981;
+        --success-dark: #059669;
+        --success-light: #34d399;
+        --warning: #f59e0b;
+        --warning-dark: #d97706;
+        --warning-light: #fbbf24;
+        --danger: #ef4444;
+        --danger-light: #f87171;
+        --info: #06b6d4;
+        --info-light: #22d3ee;
+        --purple: #8b5cf6;
+        --purple-dark: #7c3aed;
+        --pink: #ec4899;
+        --pink-dark: #db2777;
+        --background: #faf8ff;
+        --card-bg: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --text-light: #94a3b8;
+        --border: #e9d5ff;
+        --shadow-sm: 0 1px 3px 0 rgb(139 92 246 / 0.1);
+        --shadow-md: 0 4px 6px -1px rgb(139 92 246 / 0.15);
+        --shadow-lg: 0 10px 15px -3px rgb(139 92 246 / 0.2);
+        --shadow-xl: 0 20px 25px -5px rgb(139 92 246 / 0.25);
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        padding-bottom: 40px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 32px;
+        padding: 3rem 2.5rem;
+        margin: 2rem auto 3rem;
+        box-shadow: var(--shadow-xl);
+        color: white;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 0.5;
+        }
+
+        50% {
+            transform: scale(1.1);
+            opacity: 0.3;
+        }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-title h1 {
+        font-size: 2.8rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        line-height: 1.2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .hero-title p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .student-name-badge {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        display: inline-block;
+        margin-top: 1rem;
+    }
+
+    /* Content Wrapper */
+    .content-wrapper {
+        background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+        border-radius: 32px 32px 0 0;
+        padding: 2.5rem 0;
+        box-shadow: 0 -20px 60px rgba(139, 92, 246, 0.3);
+    }
+
+    /* Form Container */
+    .form-container {
+        background: var(--card-bg);
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12);
+        overflow: hidden;
+        border: 1px solid rgba(196, 181, 253, 0.4);
+        padding: 2.5rem;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* FORM HEADER SECTION - From your provided view */
+    .form-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .form-header i {
+            font-size: 1.75rem;
+        }
+
+        .form-header h4 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    /* COURSE GRID SECTION - From your provided view */
+    .courses-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* COURSE CARD - From your provided view */
+    .course-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 2px solid #dee2e6;
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+        .course-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
+            border-color: var(--primary);
+        }
+
+    .course-main {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .course-info {
+        flex: 1;
+    }
+
+    .course-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .course-name i {
+            color: var(--primary);
+        }
+
+    .teacher-name {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+        .teacher-name i {
+            color: var(--purple);
+        }
+
+    /* PAYMENT SECTION - From your provided view */
+    .payment-section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 1rem;
+    }
+
+    .payment-toggle-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .payment-status-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: color 0.3s ease;
+        min-width: 75px;
+        text-align: right;
+    }
+
+        .payment-status-label.active {
+            color: var(--success-dark);
+        }
+
+        .payment-status-label.archived {
+            color: var(--danger);
+        }
+
+    /* CUSTOM TOGGLE SWITCH - From your provided view */
+    .custom-checkbox {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 26px;
+    }
+
+        .custom-checkbox input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+    .checkbox-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #cbd5e1;
+        transition: 0.4s;
+        border-radius: 34px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+        .checkbox-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+    .custom-checkbox input:checked + .checkbox-slider {
+        background: linear-gradient(135deg, var(--success), var(--success-dark));
+    }
+
+        .custom-checkbox input:checked + .checkbox-slider:before {
+            transform: translateX(24px);
+        }
+
+    .custom-checkbox input:focus + .checkbox-slider {
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    /* DELETE BUTTON - From your provided view */
+    .delete-button {
+        background: linear-gradient(135deg, var(--danger), #dc2626);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+        .delete-button:hover {
+            background: linear-gradient(135deg, #dc2626, var(--danger));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-secondary);
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--primary);
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+    /* ALERT BOX - From your provided view */
+    .alert-box {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+        .alert-box.error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c00;
+        }
+
+    /* Action Buttons - Updated to match your style */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        padding-top: 1rem;
+    }
+
+    .btn-action {
+        padding: 0.875rem 2rem;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        min-width: 160px;
+        justify-content: center;
+    }
+
+        .btn-action.primary {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+        }
+
+            .btn-action.primary:hover {
+                background: linear-gradient(135deg, var(--success-dark), #047857);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            }
+
+        .btn-action.secondary {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+
+            .btn-action.secondary:hover {
+                background: linear-gradient(135deg, #475569, #334155);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(100, 116, 139, 0.3);
+                text-decoration: none;
+            }
+
+    /* Modal Styling */
+    .modal-content {
+        background: linear-gradient(135deg, rgba(237, 233, 254, 0.95), rgba(221, 214, 254, 0.95));
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(196, 181, 253, 0.4);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--danger), var(--danger-light));
+        color: white;
+        border: none;
+        padding: 1.5rem;
+    }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+    .modal-body {
+        padding: 2rem;
+        color: var(--text-primary);
+    }
+
+    .modal-footer {
+        border: none;
+        padding: 1.5rem;
+        gap: 1rem;
+    }
+
+    .modal-btn {
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .modal-btn.cancel {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+
+            .modal-btn.cancel:hover {
+                background: linear-gradient(135deg, #475569, #374151);
+            }
+
+        .modal-btn.danger {
+            background: linear-gradient(135deg, var(--danger), var(--danger-light));
+            color: white;
+        }
+
+            .modal-btn.danger:hover {
+                background: linear-gradient(135deg, var(--danger-light), var(--danger));
+            }
+
+    /* Responsive - From your provided view */
+    @@media (max-width: 768px) {
+        .hero-section {
+            padding: 2rem 1.5rem;
+            margin: 1.5rem auto 2rem;
+        }
+
+        .hero-title h1 {
+            font-size: 2rem;
+        }
+
+        .hero-title p {
+            font-size: 1rem;
+        }
+
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-header {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .course-main {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-section {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .payment-toggle-container {
+            flex-direction: row;
+            gap: 1rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid px-3 px-md-4">
+    <!-- Hero Section -->
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <div class="hero-title">
+                        <h1>
+                            <i class="bi bi-credit-card-fill"></i>
+                            Manage Student Payments
+                        </h1>
+                        <p>Update payment status for enrolled courses</p>
+                        <div class="student-name-badge">@Model.Name</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div class="content-wrapper">
+        <div class="container-fluid px-3 px-md-4">
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-10">
+                    <div class="form-container">
+                        <!-- FORM HEADER SECTION - From your provided view -->
+                        <div class="form-header">
+                            <i class="bi bi-currency-dollar"></i>
+                            <h4>Course Payment Status</h4>
+                        </div>
+
+                        <form asp-action="Edit" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="Name" />
+
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <div class="alert-box error">
+                                    <div asp-validation-summary="ModelOnly"></div>
+                                </div>
+                            }
+
+                            <div class="courses-container">
+                                @if (Model.StudentCoursesViewModel.Count == 0)
+                                {
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>This student is not currently enrolled in any courses.</p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="courses-grid">
+                                        @for (int i = 0; i < Model.StudentCoursesViewModel.Count; i++)
+                                        {
+                                            var courseVm = Model.StudentCoursesViewModel[i];
+                                            var course = unitOfWork.Repo<Courses.DataAccessLayer.Models.Course>().GetById(courseVm.CourseId);
+                                            var teacherEntity = allTeacherCourses.FirstOrDefault(teach => teach.CourseId == course.Id);
+                                            var teacher = teacherEntity != null ? await userManager.FindByIdAsync(teacherEntity.AppUserId) : null;
+                                            var teacherFullName = teacher != null ? $"{teacher.FirstName} {teacher.LastName}" : "Unknown Teacher";
+
+                                            <div class="course-card" data-course-id="@courseVm.Id">
+                                                <div class="course-main">
+                                                    <div class="course-info">
+                                                        <div class="course-name">
+                                                            <i class="bi bi-book-fill"></i>
+                                                            <span>@course.Name</span>
+                                                        </div>
+                                                        <div class="teacher-name">
+                                                            <i class="bi bi-person-badge-fill"></i>
+                                                            <span>Taught by: @teacherFullName</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="payment-section">
+                                                        <div class="payment-toggle-container">
+                                                            <span class="payment-status-label @(courseVm.IsStudentCompletePaid ? "active" : "archived")">
+                                                                @(courseVm.IsStudentCompletePaid ? "ACTIVE" : "ARCHIVED")
+                                                            </span>
+                                                            <label class="custom-checkbox">
+                                                                <input asp-for="StudentCoursesViewModel[i].IsStudentCompletePaid"
+                                                                       type="checkbox"
+                                                                       class="payment-checkbox" />
+                                                                <span class="checkbox-slider"></span>
+                                                            </label>
+                                                        </div>
+
+                                                        <button type="button"
+                                                                class="delete-button"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#deleteCourseModal"
+                                                                data-id="@courseVm.Id"
+                                                                data-name="@course.Name">
+                                                            <i class="bi bi-trash"></i>
+                                                            <span>Remove</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <input type="hidden" asp-for="StudentCoursesViewModel[i].Id" />
+                                                <input type="hidden" asp-for="StudentCoursesViewModel[i].StudentId" />
+                                                <input type="hidden" asp-for="StudentCoursesViewModel[i].CourseId" />
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Action Buttons - Updated to match your style -->
+                            <div class="action-buttons">
+                                <button type="submit" class="btn-action primary">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    <span>Save Changes</span>
+                                </button>
+                                <a asp-action="Index" class="btn-action secondary">
+                                    <i class="bi bi-arrow-left"></i>
+                                    <span>Back to List</span>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteCourseModal" tabindex="-1" aria-labelledby="deleteCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteCourseModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Confirm Removal
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you absolutely sure you want to <strong>remove</strong> the course enrollment for <strong id="courseNameInModal">this course</strong> from the student's profile?</p>
+                <p class="text-danger fw-bold mb-0"><i class="bi bi-exclamation-circle-fill me-1"></i> This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+                </button>
+                <button type="button" class="modal-btn danger" id="ConfirmDeleteCourseFromStudentBtn">
+                    <i class="bi bi-trash-fill me-1"></i>
+                    Confirm Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        let selectedCourseId = null;
+        const antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        // Update payment status labels
+        document.querySelectorAll('.payment-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const label = this.closest('.payment-toggle-container').querySelector('.payment-status-label');
+                if (this.checked) {
+                    label.textContent = 'ACTIVE';
+                    label.classList.remove('archived');
+                    label.classList.add('active');
+                } else {
+                    label.textContent = 'ARCHIVED';
+                    label.classList.remove('active');
+                    label.classList.add('archived');
+                }
+            });
+        });
+
+        // Delete button click handlers
+        document.querySelectorAll(".delete-button").forEach(btn => {
+            btn.addEventListener("click", function() {
+                selectedCourseId = this.getAttribute("data-id");
+                const courseName = this.getAttribute("data-name");
+                document.getElementById("courseNameInModal").textContent = courseName;
+            });
+        });
+
+        // Confirm deletion
+        document.getElementById("ConfirmDeleteCourseFromStudentBtn").addEventListener("click", function() {
+            if (!selectedCourseId) return;
+
+            const deleteButton = this;
+            deleteButton.disabled = true;
+            deleteButton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Deleting...';
+
+            fetch(`/Student/DeleteStudentCourse/${selectedCourseId}`, {
+                method: 'DELETE',
+                headers: { 'RequestVerificationToken': antiForgeryToken }
+            })
+            .then(response => {
+                deleteButton.disabled = false;
+                deleteButton.innerHTML = '<i class="bi bi-trash-fill me-1"></i> Confirm Delete';
+
+                if (response.ok) {
+                    const card = document.querySelector(`.course-card[data-course-id='${selectedCourseId}']`);
+                    if (card) {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateX(100px)';
+                        card.style.transition = 'all 0.4s ease';
+
+                        setTimeout(() => {
+                            card.remove();
+
+                            if (document.querySelectorAll('.course-card').length === 0) {
+                                document.querySelector('.courses-grid').innerHTML = `
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>This student is not currently enrolled in any courses.</p>
+                                    </div>
+                                `;
+                            }
+                        }, 400);
+                    }
+
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteCourseModal'));
+                    modal.hide();
+                    showToast('Course removed successfully', 'success');
+                } else {
+                    showToast('Failed to remove course', 'error');
+                }
+            })
+            .catch(error => {
+                deleteButton.disabled = false;
+                deleteButton.innerHTML = '<i class="bi bi-trash-fill me-1"></i> Confirm Delete';
+                console.error("Error:", error);
+                showToast('Network error occurred', 'error');
+            });
+        });
+
+        function showToast(message, type) {
+            const toastHtml = `
+                <div class="toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            let container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container position-fixed top-0 end-0 p-3';
+                document.body.appendChild(container);
+            }
+
+            container.insertAdjacentHTML('beforeend', toastHtml);
+            const toast = new bootstrap.Toast(container.lastElementChild);
+            toast.show();
+        }
+    </script>
+}

@@ -1,0 +1,321 @@
+﻿@model Dummy.PersentLayer.Models.SignInViewModel
+
+@{
+	Layout = null;
+	ViewData["Title"] = "Sign In";
+	// Load Tailwind CSS and Google Fonts (Inter, Poppins)
+}
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+	body {
+		font-family: 'Inter', sans-serif;
+		background-color: #f0f4f8; /* Very light blue/gray background */
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	h1, h2, h3, h4, h5, h6 {
+		font-family: 'Poppins', sans-serif;
+	}
+	/* Style for input focus and transitions */
+	.form-input {
+		transition: border-color 0.2s, box-shadow 0.2s;
+	}
+
+		.form-input:focus {
+			border-color: #4f46e5; /* Indigo-600 */
+			box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+		}
+
+	/* Custom style for the message box, reused from the previous logic */
+	#message-box {
+		position: fixed;
+		top: 1rem;
+		right: 1rem;
+		opacity: 0;
+		transition: opacity 0.3s;
+		z-index: 50;
+	}
+</style>
+
+
+<div class="min-h-screen flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 w-full">
+	<div class="flex max-w-5xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+
+		<div class="hidden md:flex md:w-1/2 bg-gray-900 p-10 flex-col justify-center items-center text-white relative">
+			<div class="p-8 rounded-xl bg-gray-800/50 backdrop-blur-sm">
+				<h2 class="text-3xl font-extrabold mb-4 leading-snug">
+					Welcome Back!
+				</h2>
+				<p class="text-base text-gray-300">
+					Sign in quickly and securely to access your dashboard and tools.
+				</p>
+			</div>
+			<svg class="absolute bottom-0 left-0 w-full h-auto text-indigo-600 opacity-20" viewBox="0 0 1440 320" preserveAspectRatio="none">
+				<path fill="currentColor" fill-opacity="1" d="M0,224L48,229.3C96,235,192,245,288,234.7C384,224,480,192,576,197.3C672,203,768,245,864,245.3C960,245,1056,203,1152,192C1248,181,1344,203,1392,213.3L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+			</svg>
+		</div>
+
+		<div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative">
+			<h1 class="text-3xl font-extrabold text-gray-900 mb-2 text-center">
+				Sign In to Your Account
+			</h1>
+			<p class="text-center text-gray-500 mb-8 text-sm">
+				Use your registered email and password.
+			</p>
+
+			<div asp-validation-summary="ModelOnly" class="text-sm p-3 mb-6 bg-red-100 border border-red-400 text-red-700 rounded-lg shadow-sm" role="alert"></div>
+
+			<form id="login-form" asp-action="SignIn" method="post" class="space-y-5">
+
+				<div>
+					<label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+					<input id="login-email" asp-for="Email" type="email" class="form-input mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="you@example.com">
+					@* <span asp-validation-for="Email" class="text-red-600 text-xs mt-1 block"></span> *@
+				</div>
+
+				<div>
+					<label asp-for="Password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+					<div class="relative">
+						<input id="login-password" asp-for="Password" type="password" class="form-input mt-1 block w-full pr-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none" placeholder="••••••••">
+						<button type="button" onclick="togglePasswordVisibility('login-password', 'toggle-login-password-icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 focus:outline-none text-gray-500 hover:text-indigo-600 transition-colors">
+							<svg id="toggle-login-password-icon" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+							</svg>
+						</button>
+					</div>
+					@* <span asp-validation-for="Password" class="text-red-600 text-xs mt-1 block"></span> *@
+				</div>
+
+				<div id="password-analysis-container" class="text-sm p-3 rounded-xl my-2 hidden border border-gray-300 bg-gray-50 transition-all">
+					<div id="analysis-loading" class="text-indigo-600 font-medium">Analyzing password...</div>
+					<div id="analysis-content" class="hidden">
+						<span class="font-semibold text-gray-800">Strength: </span><span id="analysis-score" class="font-bold"></span>
+						<p id="analysis-feedback" class="text-xs mt-1 text-gray-600"></p>
+					</div>
+				</div>
+
+				<div class="flex items-center justify-between pt-2">
+					<div class="flex items-center">
+						<input asp-for="RememberMe" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+						<label asp-for="RememberMe" class="ml-2 block text-sm text-gray-900 cursor-pointer select-none">
+							Remember me
+						</label>
+					</div>
+					<a href="#" class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+						Forgot Password?
+					</a>
+				</div>
+
+				<div class="pt-4">
+					<button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+						Log In
+					</button>
+				</div>
+			</form>
+
+			<div class="mt-8 text-center text-sm">
+				<p class="text-gray-600">
+					Don't have an account?
+					<a asp-action="SignUp" class="font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+						Create one now
+					</a>
+				</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="message-box" class="bg-red-500 text-white p-3 rounded-lg shadow-xl hidden opacity-0">
+</div>
+
+<script>
+	// --- Password Visibility Toggle ---
+	function togglePasswordVisibility(inputId, iconId) {
+		const input = document.getElementById(inputId);
+		const iconParent = document.getElementById(iconId).parentNode;
+
+		if (input.type === "password") {
+			input.type = "text";
+			// Show eye-open icon
+			iconParent.innerHTML = `<svg id="${iconId}" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>`;
+
+		} else {
+			input.type = "password";
+			// Show eye-slashed icon
+			iconParent.innerHTML = `<svg id="${iconId}" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.01-5.01a9.965 9.965 0 017.516 4.67M12 18V6m0 12-3-3m3 3 3-3M3.27 3.27l17.46 17.46"></path></svg>`;
+		}
+	}
+
+	// --- Messaging and Gemini API Utility functions ---
+	const messageBox = document.getElementById('message-box');
+	const apiKey = ""; // API key placeholder
+	const modelName = "gemini-2.5-flash-preview-09-2025";
+	const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+	function showMessage(message, type = 'success') {
+		// Use the provided type to determine color
+		let color;
+		if (type === 'success') {
+			color = 'bg-green-500';
+		} else if (type === 'error') {
+			color = 'bg-red-600'; // Using a slightly darker red for errors
+		} else {
+			color = 'bg-blue-500';
+		}
+
+		messageBox.className = `fixed top-4 right-4 ${color} text-white p-3 rounded-lg shadow-xl transition-opacity duration-300 z-50`;
+		messageBox.textContent = message;
+		messageBox.classList.remove('hidden', 'opacity-0');
+		messageBox.classList.add('opacity-100');
+
+		setTimeout(() => {
+			messageBox.classList.remove('opacity-100');
+			messageBox.classList.add('opacity-0');
+			setTimeout(() => {
+				messageBox.classList.add('hidden');
+			}, 300);
+		}, 5000); // Display for 5 seconds
+	}
+
+	// The rest of your generateContent function is here...
+	async function generateContent(prompt, systemInstruction, responseSchema = null, maxRetries = 3) {
+		const payload = {
+			contents: [{ parts: [{ text: prompt }] }],
+			systemInstruction: { parts: [{ text: systemInstruction }] },
+		};
+
+		const headers = { 'Content-Type': 'application/json' };
+
+		if (responseSchema) {
+			payload.generationConfig = {
+				responseMimeType: "application/json",
+				responseSchema: responseSchema
+			};
+		}
+
+		for (let attempt = 0; attempt < maxRetries; attempt++) {
+			try {
+				const response = await fetch(apiUrl, {
+					method: 'POST',
+					headers: headers,
+					body: JSON.stringify(payload)
+				});
+
+				if (!response.ok) {
+					throw new Error(`API call failed with status: ${response.status}`);
+				}
+
+				const result = await response.json();
+
+				if (responseSchema) {
+					const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+					if (jsonText) return JSON.parse(jsonText);
+				} else {
+					const text = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+					if (text) return text.replace(/^"|"$/g, '');
+				}
+				throw new Error("Received empty or malformed response from API.");
+
+			} catch (error) {
+				console.error(`Attempt ${attempt + 1} failed:`, error);
+				if (attempt === maxRetries - 1) {
+					throw new Error("Max retries reached. Failed to get Gemini content.");
+				}
+				await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
+			}
+		}
+	}
+
+
+	// --- Feature: Password Analysis (Login) ---
+	const loginPasswordInput = document.getElementById('login-password');
+	const analysisContainer = document.getElementById('password-analysis-container');
+	const analysisLoading = document.getElementById('analysis-loading');
+	const analysisContent = document.getElementById('analysis-content');
+	const analysisScore = document.getElementById('analysis-score');
+	const analysisFeedback = document.getElementById('analysis-feedback');
+
+	let analysisTimeout;
+
+	const strengthSchema = {
+		type: "OBJECT",
+		properties: {
+			"strength_score": { "type": "STRING", "description": "A score from 'Weak', 'Moderate', 'Strong', or 'Excellent'." },
+			"feedback": { "type": "STRING", "description": "A short, actionable sentence or two on how to improve the password or why it's secure." }
+		},
+		propertyOrdering: ["strength_score", "feedback"]
+	};
+
+	async function analyzePassword(password) {
+		analysisContainer.classList.remove('hidden');
+		analysisContent.classList.add('hidden');
+		analysisLoading.classList.remove('hidden');
+
+		const prompt = `Analyze the security and complexity of this password: "${password}". Do not use the word 'password' in your output.`;
+		const systemInstruction = "You are a security analyst. Your response must be a single JSON object based on the provided schema. Analyze the user's input for length, complexity, common patterns, and uniqueness.";
+
+		try {
+			const analysisResult = await generateContent(prompt, systemInstruction, strengthSchema);
+
+			const score = analysisResult.strength_score || 'N/A';
+			const feedback = analysisResult.feedback || 'Could not analyze.';
+
+			analysisScore.textContent = score;
+			analysisFeedback.textContent = feedback;
+
+			// Color coding the score
+			let scoreColor = 'text-gray-800';
+			if (score === 'Excellent') scoreColor = 'text-green-600';
+			else if (score === 'Strong') scoreColor = 'text-blue-600';
+			else if (score === 'Moderate') scoreColor = 'text-yellow-600';
+			else if (score === 'Weak') scoreColor = 'text-red-600';
+
+			analysisScore.className = `font-bold ${scoreColor}`;
+			analysisContainer.style.borderColor = scoreColor.replace('text-', 'border-');
+
+		} catch (e) {
+			analysisScore.textContent = 'Error';
+			analysisFeedback.textContent = 'Failed to analyze. Please try again.';
+			analysisScore.className = 'font-bold text-red-600';
+			analysisContainer.style.borderColor = 'border-red-600';
+			console.error('Password Analysis Error:', e);
+		} finally {
+			analysisLoading.classList.add('hidden');
+			analysisContent.classList.remove('hidden');
+		}
+	}
+
+	// Event listener for password input
+	loginPasswordInput.addEventListener('input', () => {
+		clearTimeout(analysisTimeout);
+		const password = loginPasswordInput.value;
+
+		if (password.length > 5) { // Start analysis after 5 characters for efficiency
+			analysisTimeout = setTimeout(() => analyzePassword(password), 500); // Debounce
+		} else if (password.length > 0) {
+			analysisContainer.classList.remove('hidden');
+			analysisContent.classList.add('hidden');
+			analysisLoading.classList.remove('hidden');
+			analysisLoading.textContent = 'Keep typing to analyze...';
+		} else {
+			analysisContainer.classList.add('hidden');
+		}
+	});
+
+	// --- Error Message Display Script (Triggers the toast) ---
+	document.addEventListener('DOMContentLoaded', () => {
+		// Razor syntax injects the C# ViewData value into this JavaScript string
+		const errorMessage = '@Html.Raw(ViewData["ErrorMessage"])';
+
+		if (errorMessage) {
+			// Call the showMessage function with type 'error' for red background
+			showMessage(errorMessage, 'error');
+		}
+	});
+</script>

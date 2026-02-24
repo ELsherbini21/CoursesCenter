@@ -1,0 +1,61 @@
+﻿@* This view is typically used when a user is authenticated but lacks the necessary permissions (Authorization failure) 
+   or when access is explicitly denied for security reasons. *@
+
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = null;
+}
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f0f4f8; /* Very light blue/gray background */
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    h1, h2 {
+        font-family: 'Poppins', sans-serif;
+    }
+</style>
+
+<div class="min-h-screen flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 w-full">
+    <div class="max-w-xl w-full bg-white rounded-2xl shadow-2xl p-10 sm:p-16 text-center">
+
+        <!-- Icon: Lock or Warning Symbol -->
+        <div class="mb-8 flex justify-center">
+            <svg class="w-20 h-20 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+        </div>
+
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4">
+            Access Denied
+        </h1>
+
+        <p class="text-lg text-gray-600 mb-8">
+            You do not have the required permissions to view this page or perform this action.
+        </p>
+
+        <div class="space-y-4">
+            <!-- Action Button: Go to Dashboard/Home -->
+            <a asp-controller="Home" asp-action="Index" class="w-full sm:w-auto inline-flex justify-center py-3 px-6 border border-transparent rounded-lg shadow-md text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                Go to Home Page
+            </a>
+
+            <!-- Secondary Link: Sign In (if they might be logged out) -->
+            <p class="text-sm text-gray-500 mt-4">
+                If you believe this is an error, please ensure you are logged in:
+            </p>
+            <a asp-action="SignIn" asp-controller="Account" class="font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+                Sign In to another account
+            </a>
+        </div>
+
+    </div>
+</div>
