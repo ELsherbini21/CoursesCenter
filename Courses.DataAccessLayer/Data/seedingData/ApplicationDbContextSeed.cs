@@ -50,7 +50,7 @@ namespace Courses.PersantionLayer.Helper
             var roleManager = serviceProvider.GetRequiredService<RoleManager<AppRole>>();
 
             var userManager = serviceProvider.GetRequiredService<UserManager<AppUser>>();
-            
+
             var dbContext = serviceProvider.GetRequiredService<AppDbContext>();
 
             await SeedCitiesAsync(dbContext, logger);
@@ -198,19 +198,21 @@ namespace Courses.PersantionLayer.Helper
 
         private static async Task SeedingGroupTablePerEachTeacher(AppDbContext appDbContext, ILogger logger, UserManager<AppUser> userManager)
         {
-            foreach (var teacher in appDbContext.Teachers.ToList())
-            {
-                int groupId = 0;
+            var listOfTeachers = appDbContext.Teachers.ToList();
 
-                if (!appDbContext.Groups.Any(group => group.TeacherId == teacher.Id))
+            for (int i = 0; i < listOfTeachers.Count; i++)
+            {
+                int groupId;
+
+                if (!appDbContext.Groups.Any(group => group.TeacherId == listOfTeachers[i].Id))
                 {
-                    var userFullName = userManager.FindByIdAsync(teacher.AppUserId).Result.UserName;
+                    var userFullName = userManager.FindByIdAsync(listOfTeachers[i].AppUserId).Result.UserName;
 
                     var groupToAdd = new Courses.DataAccessLayer.Models.ChatModels.Group()
                     {
-                        GroupName = $"{teacher.Course.Name} / MR :{userFullName} Group",
-                        CreatedByUserId = userManager.FindByIdAsync(teacher.AppUserId).Result.Id,
-                        TeacherId = teacher.Id,
+                        GroupName = $"{listOfTeachers[i].Course.Name} / MR :{userFullName} Group",
+                        CreatedByUserId = userManager.FindByIdAsync(listOfTeachers[i].AppUserId).Result.Id,
+                        TeacherId = listOfTeachers[i].Id,
                         CreatedAt = DateTime.Now,
                         IsActive = true
                     };
@@ -224,16 +226,16 @@ namespace Courses.PersantionLayer.Helper
                 }
                 else
                 {
-                    groupId = appDbContext.Groups.First(g => g.TeacherId == teacher.Id).Id;
+                    groupId = appDbContext.Groups.First(g => g.TeacherId == listOfTeachers[i].Id).Id;
                 }
 
-                if (!appDbContext.UserInGroups.Any(group => group.Id == groupId && group.AppUserId == teacher.AppUserId))
+                if (!appDbContext.UserInGroups.Any(uig => uig.GroupId == groupId && uig.AppUserId == listOfTeachers[i].AppUserId))
                 {
 
                     var userInGroup = new UserInGroup()
                     {
                         GroupId = groupId,
-                        AppUserId = teacher.AppUserId,
+                        AppUserId = listOfTeachers[i].AppUserId,
                         IsAdmin = true,
                         JoinedAt = DateTime.Now
                     };

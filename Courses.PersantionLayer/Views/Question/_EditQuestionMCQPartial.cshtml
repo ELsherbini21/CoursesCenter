@@ -657,25 +657,26 @@
             </div>
 
             <!-- Action Buttons -->
+      
             <div class="action-buttons-mcq">
+
                 <button type="submit" class="btn-action-mcq primary">
                     <i class="bi bi-check-circle-fill"></i>
                     <span>Save Changes</span>
                 </button>
-                <button type="button" class="btn-action-mcq secondary" data-bs-dismiss="modal">
+
+                <a asp-controller="Exam"
+                   asp-action="ShowExamQuestionOptions"
+                   asp-route-id="@Model.ExamId"
+                   class="btn-action-mcq secondary">
                     <i class="bi bi-arrow-left"></i>
                     <span>Cancel</span>
-                </button>
+                </a>
+
             </div>
         </form>
 
-        <!-- Back Link -->
-        <div class="back-link-mcq">
-            <a href="#" data-bs-dismiss="modal">
-                <i class="bi bi-arrow-left-circle"></i>
-                Close and Return
-            </a>
-        </div>
+        
     </div>
 </div>
 

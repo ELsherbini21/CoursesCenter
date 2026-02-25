@@ -277,13 +277,18 @@
 
                 <!-- FOOTER -->
                 <div class="form-footer-tf">
-                    <button type="button" class="btn-action-tf secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x"></i> Cancel
-                    </button>
 
                     <button type="submit" class="btn-action-tf primary">
                         <i class="bi bi-save"></i> Save Changes
                     </button>
+
+                    <a asp-controller="Exam"
+                       asp-action="ShowExamQuestionOptions"
+                       asp-route-id="@Model.ExamId"
+                       class="btn-action-tf secondary">
+                        <i class="bi bi-x"></i> Cancel
+                    </a>
+
                 </div>
 
             </form>

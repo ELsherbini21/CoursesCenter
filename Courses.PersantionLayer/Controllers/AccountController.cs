@@ -202,8 +202,6 @@ namespace Dummy.NewProject.Controllers
             };
 
 
-            var dd = signUpViewModel.CourseId != null ? signUpViewModel.CourseId : (int?)null;
-
             var result = await userManager.CreateAsync(identityUser, signUpViewModel.Password);
 
             if (result.Succeeded)
@@ -255,15 +253,10 @@ namespace Dummy.NewProject.Controllers
         #endregion
 
         [Authorize]
-        // --- Sign Out ---
-        [HttpPost] // SignOut should generally be a POST to prevent CSRF
-        [ValidateAntiForgeryToken]
+        [HttpGet]
         public async Task<IActionResult> SignOut()
         {
-            // Clear the authentication cookie
             await signInManager.SignOutAsync();
-
-            // Redirect to the Sign In page after signing out
             return RedirectToAction(nameof(SignIn));
         }
 
