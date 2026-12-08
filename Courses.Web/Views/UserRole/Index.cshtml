@@ -1,0 +1,54 @@
+@model List<UserRoleItem>
+@{
+    ViewData["Title"] = "User roles";
+    var roles = (List<RoleItem>)ViewBag.Roles;
+}
+@section Actions {
+    <input type="search" class="form-control w-auto" placeholder="Search..." data-table-search="#users" aria-label="Search users" />
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="users">
+            <thead><tr><th>User</th><th>Role</th></tr></thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @Html.Avatar(user.FullName, user.PictureUrl)
+                                <div>
+                                    <a class="fw-semibold" asp-controller="Account" asp-action="Profile" asp-route-id="@user.UserId">@user.FullName</a>
+                                    <small class="d-block text-body-secondary">@user.Email</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (user.UserId == User.GetUserId())
+                            {
+                                <span>@user.RoleName (you)</span>
+                            }
+                            else
+                            {
+                                <form asp-action="SetRole" method="post" class="d-flex gap-2" data-confirm="Change the role of @user.FullName?">
+                                    <input type="hidden" name="userId" value="@user.UserId" />
+                                    <select class="form-select form-select-sm w-auto" name="roleName" aria-label="Role of @user.FullName">
+                                        @if (string.IsNullOrEmpty(user.RoleName))
+                                        {
+                                            <option value="">No role</option>
+                                        }
+                                        @foreach (var role in roles)
+                                        {
+                                            <option value="@role.Name" selected="@(role.Name == user.RoleName)">@role.Name</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn-sm btn-primary">Save</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

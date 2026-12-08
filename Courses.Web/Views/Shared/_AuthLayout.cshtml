@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="Components/_Head" />
+</head>
+<body class="auth-body">
+    <button class="btn btn-icon auth-theme" type="button" data-theme-toggle aria-label="Switch light and dark theme">
+        <i class="bi bi-moon-stars"></i>
+    </button>
+    <main class="auth-card card @(ViewData["Wide"] is true ? "auth-card-wide" : "")">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-mortarboard-fill auth-logo"></i>
+                <h1 class="h4 mt-2">@ViewData["Title"]</h1>
+            </div>
+            @RenderBody()
+        </div>
+    </main>
+    <partial name="Components/_Alerts" />
+    <partial name="Components/_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

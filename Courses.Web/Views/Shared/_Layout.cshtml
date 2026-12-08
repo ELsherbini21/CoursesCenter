@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="Components/_Head" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <partial name="Components/_Sidebar" />
+    }
+    <div class="@(User.Identity?.IsAuthenticated == true ? "app-main" : "")">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <partial name="Components/_Topbar" />
+        }
+        <main class="app-content">
+            <div class="page-header">
+                <h1>@ViewData["Title"]</h1>
+                <div class="d-flex flex-wrap gap-2">@await RenderSectionAsync("Actions", required: false)</div>
+            </div>
+            @RenderBody()
+        </main>
+    </div>
+    <partial name="Components/_Alerts" />
+    <partial name="Components/_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

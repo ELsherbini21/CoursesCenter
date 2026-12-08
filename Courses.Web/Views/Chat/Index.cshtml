@@ -1,0 +1,68 @@
+@model ChatPage
+@{
+    ViewData["Title"] = "Chat";
+    var json = System.Text.Json.JsonSerializer.Serialize(
+        new { userId = User.GetUserId(), groupId = Model.ActiveGroup?.Id, isGroupAdmin = Model.IsGroupAdmin, messages = Model.Messages },
+        System.Text.Json.JsonSerializerOptions.Web);
+}
+@if (Model.ActiveGroup is null)
+{
+    <partial name="Components/_EmptyState" model="@("You are not in any chat group yet. You join a group when you are enrolled with a teacher.")" />
+}
+else
+{
+    <div class="chat">
+        <div class="card chat-groups">
+            <div class="list-group list-group-flush">
+                @foreach (var group in Model.Groups)
+                {
+                    <a class="list-group-item list-group-item-action @(group.Id == Model.ActiveGroup.Id ? "active" : "")"
+                       asp-action="Index" asp-route-groupId="@group.Id">
+                        <div class="d-flex justify-content-between gap-2">
+                            <strong class="text-truncate">@group.Name</strong>
+                            @if (group.UnreadCount > 0)
+                            {
+                                <span class="badge text-bg-danger">@group.UnreadCount</span>
+                            }
+                        </div>
+                        <small class="d-block text-truncate">@group.LastMessage</small>
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="card chat-room">
+            <div class="card-header d-flex justify-content-between gap-2">
+                <strong class="text-truncate">@Model.ActiveGroup.Name</strong>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-people"></i> @Model.Members.Count
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        @foreach (var member in Model.Members)
+                        {
+                            <li><span class="dropdown-item-text">@member.FullName @if (member.IsAdmin) { <span class="badge text-bg-secondary">admin</span> }</span></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="chat-messages" id="messages" aria-live="polite"></div>
+            <div class="px-3 small text-body-secondary" id="typing">&nbsp;</div>
+            <form class="card-footer d-flex gap-2" id="sendForm" autocomplete="off">
+                <label class="btn btn-outline-secondary mb-0" title="Attach a file">
+                    <i class="bi bi-paperclip"></i><input type="file" id="fileInput" hidden />
+                </label>
+                <button type="button" class="btn btn-outline-secondary" id="recordButton" title="Record a voice note"><i class="bi bi-mic"></i></button>
+                <input class="form-control" id="messageInput" placeholder="Type a message" maxlength="2000" aria-label="Message" />
+                <button class="btn btn-primary" aria-label="Send"><i class="bi bi-send"></i></button>
+            </form>
+        </div>
+    </div>
+    <script type="application/json" id="chatData">@Html.Raw(json)</script>
+}
+@section Scripts {
+    @if (Model.ActiveGroup is not null)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+        <script src="~/js/pages/chat.js" asp-append-version="true"></script>
+    }
+}

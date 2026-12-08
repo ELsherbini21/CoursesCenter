@@ -1,0 +1,44 @@
+@model CourseForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New course" : "Edit course";
+}
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Save" method="post" class="row g-3">
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="TotalHoursPerMonth" class="form-label"></label>
+                <input asp-for="TotalHoursPerMonth" class="form-control" />
+                <span asp-validation-for="TotalHoursPerMonth"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" class="form-control" />
+                <span asp-validation-for="StartDate"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="EndDate" class="form-label"></label>
+                <input asp-for="EndDate" class="form-control" />
+                <span asp-validation-for="EndDate"></span>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

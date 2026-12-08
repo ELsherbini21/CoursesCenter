@@ -1,0 +1,56 @@
+@model List<StudentListItem>
+@{
+    ViewData["Title"] = "Students";
+}
+@section Actions {
+    <input type="search" class="form-control w-auto" placeholder="Search..." data-table-search="#students" aria-label="Search students" />
+}
+@if (Model.Count == 0)
+{
+    <partial name="Components/_EmptyState" model="@("No students yet. They appear here after signing up.")" />
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="students">
+                <thead>
+                    <tr><th>Student</th><th>Phone</th><th>City</th><th>Courses</th><th>Payments</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @Html.Avatar(student.FullName, student.PictureUrl)
+                                    <div><div class="fw-semibold">@student.FullName</div><small class="text-body-secondary">@student.Email</small></div>
+                                </div>
+                            </td>
+                            <td>@student.Phone</td>
+                            <td>@student.City</td>
+                            <td>@student.CourseCount</td>
+                            <td>
+                                @if (student.UnpaidCount > 0)
+                                {
+                                    <span class="badge text-bg-warning">@student.UnpaidCount unpaid</span>
+                                }
+                                else if (student.CourseCount > 0)
+                                {
+                                    <span class="badge text-bg-success">Paid</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@student.Id">Manage</a>
+                                <form class="d-inline" asp-action="Delete" asp-route-id="@student.Id" method="post"
+                                      data-confirm="Delete @student.FullName? The account, exam results and messages are removed too.">
+                                    <button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

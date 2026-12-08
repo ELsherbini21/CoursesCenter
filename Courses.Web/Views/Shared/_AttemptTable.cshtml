@@ -1,0 +1,30 @@
+@model List<AttemptItem>
+@if (Model.Count == 0)
+{
+    <partial name="Components/_EmptyState" model="@("No exam results yet.")" />
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Student</th><th>Exam</th><th>Score</th><th>Grade</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var attempt in Model)
+                {
+                    <tr>
+                        <td>@attempt.StudentName</td>
+                        <td>@attempt.ExamTitle</td>
+                        <td>@attempt.Score / @attempt.TotalMarks (@attempt.Percentage.ToString("0")%)</td>
+                        <td><span class="badge @(attempt.IsPassed ? "text-bg-success" : "text-bg-danger")">@attempt.Grade</span></td>
+                        <td>@attempt.SubmitTime?.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Exam" asp-action="Result" asp-route-id="@attempt.Id">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

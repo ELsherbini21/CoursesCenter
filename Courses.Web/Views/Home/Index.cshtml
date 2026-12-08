@@ -1,0 +1,43 @@
+@model Dashboard
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="row g-3 mb-3">
+    @foreach (var stat in Model.Stats)
+    {
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card flex-row">
+                <i class="bi @stat.Icon"></i>
+                <div><strong>@stat.Value</strong><span>@stat.Label</span></div>
+            </div>
+        </div>
+    }
+</div>
+<div class="row g-3 mb-3">
+    @foreach (var chart in Model.Charts)
+    {
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">@chart.Title</h2>
+                    <div class="chart-box">
+                        <canvas data-chart="@System.Text.Json.JsonSerializer.Serialize(chart)" role="img" aria-label="@chart.Title"></canvas>
+                    </div>
+                    <p class="visually-hidden">
+                        @string.Join(", ", chart.Labels.Zip(chart.Values, (label, value) => $"{label}: {value}"))
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="card">
+    <div class="card-body">
+        <h2 class="h6">Latest exam results</h2>
+        <partial name="_AttemptTable" model="Model.RecentAttempts" />
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script src="~/js/pages/dashboard.js" asp-append-version="true"></script>
+}

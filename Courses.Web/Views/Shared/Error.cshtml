@@ -1,0 +1,10 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<div class="card">
+    <div class="card-body">
+        <p>An unexpected error happened. Please try again.</p>
+        <p class="text-body-secondary mb-0">Request id: <code>@Model.RequestId</code></p>
+    </div>
+</div>

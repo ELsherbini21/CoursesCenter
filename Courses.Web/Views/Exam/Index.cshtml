@@ -1,0 +1,60 @@
+@model List<ExamListItem>
+@{
+    ViewData["Title"] = "Exams";
+    var isStudent = User.IsInRole(AppRoles.Student);
+    var canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Teacher);
+}
+@section Actions {
+    <input type="search" class="form-control w-auto" placeholder="Search..." data-table-search="#exams" aria-label="Search exams" />
+    @if (canManage)
+    {
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> New exam</a>
+    }
+}
+@if (Model.Count == 0)
+{
+    <partial name="Components/_EmptyState" model="@(isStudent ? "No exams are open for you right now." : "No exams yet.")" />
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="exams">
+                <thead>
+                    <tr><th>Exam</th><th>Course</th><th>Teacher</th><th>Time</th><th>Questions</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var exam in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@exam.Title</td>
+                            <td>@exam.CourseName</td>
+                            <td>@exam.TeacherName</td>
+                            <td>@exam.DurationMinutes min</td>
+                            <td>@exam.QuestionCount</td>
+                            <td><span class="badge @(exam.IsOpen ? "text-bg-success" : "text-bg-secondary")">@(exam.IsOpen ? "Open" : "Closed")</span></td>
+                            <td class="text-end text-nowrap">
+                                @if (canManage)
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@exam.Id">Manage (@exam.AttemptCount)</a>
+                                }
+                                else if (exam.AttemptStatus is null)
+                                {
+                                    <a class="btn btn-sm btn-primary" asp-action="Take" asp-route-id="@exam.Id">Start</a>
+                                }
+                                else if (exam.AttemptStatus == ExamAttemptStatus.InProgress)
+                                {
+                                    <a class="btn btn-sm btn-warning" asp-action="Take" asp-route-id="@exam.Id">Continue</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Result" asp-route-id="@exam.AttemptId">Result (@exam.Percentage?.ToString("0")%)</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

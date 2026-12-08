@@ -3,11 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36511.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Courses.PersantionLayer", "Courses.PersantionLayer\Courses.PersantionLayer.csproj", "{9319EC86-AEAB-4A3B-B6FA-6CC5C9C99433}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Courses.Web", "Courses.Web\Courses.Web.csproj", "{9319EC86-AEAB-4A3B-B6FA-6CC5C9C99433}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Courses.DataAccessLayer", "Courses.DataAccessLayer\Courses.DataAccessLayer.csproj", "{21423505-0DA5-4296-9886-38B6AD04E97E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Courses.DataAccess", "Courses.DataAccess\Courses.DataAccess.csproj", "{21423505-0DA5-4296-9886-38B6AD04E97E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Courses.BussinessLogicLayer", "Courses.BussinessLogicLayer\Courses.BussinessLogicLayer.csproj", "{FBD319B8-6D4C-444F-A1D4-64F7152AB7D3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Courses.Business", "Courses.Business\Courses.Business.csproj", "{FBD319B8-6D4C-444F-A1D4-64F7152AB7D3}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject

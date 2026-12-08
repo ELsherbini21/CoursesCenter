@@ -1,0 +1,93 @@
+@model SignUpForm
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create your account";
+    ViewData["Wide"] = true;
+}
+<form asp-action="SignUp" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span asp-validation-for="FirstName"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName" class="form-control" autocomplete="username" />
+            <span asp-validation-for="UserName"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <button type="button" class="btn btn-outline-secondary" id="generatePassword" title="Suggest a strong password">
+                    <i class="bi bi-stars"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Password"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword"></span>
+        </div>
+        <div class="col-12" id="passwordAdvice" hidden>
+            <div class="progress mb-1" role="progressbar" aria-label="Password strength">
+                <div class="progress-bar" id="passwordBar"></div>
+            </div>
+            <small id="passwordText" class="text-body-secondary"></small>
+        </div>
+        <div class="col-sm-4">
+            <label asp-for="Age" class="form-label"></label>
+            <input asp-for="Age" class="form-control" />
+            <span asp-validation-for="Age"></span>
+        </div>
+        <div class="col-sm-8">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" placeholder="01xxxxxxxxx" />
+            <span asp-validation-for="PhoneNumber"></span>
+        </div>
+        <div class="col-sm-4">
+            <label asp-for="CityId" class="form-label"></label>
+            <select asp-for="CityId" asp-items="ViewBag.Cities" class="form-select">
+                <option value="0">Choose...</option>
+            </select>
+            <span asp-validation-for="CityId"></span>
+        </div>
+        <div class="col-sm-4">
+            <label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" class="form-select">
+                <option value="@AppRoles.Student">Student</option>
+                <option value="@AppRoles.Teacher">Teacher</option>
+            </select>
+        </div>
+        <div class="col-sm-4" id="courseField">
+            <label asp-for="CourseId" class="form-label"></label>
+            <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+                <option value="">Choose...</option>
+            </select>
+        </div>
+        <div class="col-12 form-check ms-1">
+            <input asp-for="IsAgree" class="form-check-input" />
+            <label asp-for="IsAgree" class="form-check-label"></label>
+            <span asp-validation-for="IsAgree" class="d-block"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 mt-3">Create account</button>
+</form>
+<p class="text-center mt-3 mb-0">Already registered? <a asp-action="SignIn">Sign in</a></p>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+    <script src="~/js/pages/signup.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,47 @@
+@model ExamResult
+@{
+    ViewData["Title"] = Model.ExamTitle;
+    var time = TimeSpan.FromSeconds(Model.TimeTakenSeconds);
+}
+@section Actions {
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to exams</a>
+}
+<div class="card mb-3">
+    <div class="card-body text-center">
+        <p class="text-body-secondary mb-1">@Model.StudentName &middot; @Model.CourseName &middot; @Model.SubmitTime?.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
+        <div class="display-5 fw-bold">@Model.Percentage.ToString("0")%</div>
+        <p class="mb-2">@Model.Score of @Model.TotalMarks marks &middot; grade @Model.Grade</p>
+        <span class="badge fs-6 @(Model.IsPassed ? "text-bg-success" : "text-bg-danger")">@(Model.IsPassed ? "Passed" : "Failed")</span>
+        <p class="mt-3 mb-0">
+            Correct: @Model.CorrectAnswers &middot; Wrong: @Model.WrongAnswers &middot; Skipped: @Model.SkippedQuestions &middot;
+            Time: @((int)time.TotalMinutes)m @(time.Seconds)s
+        </p>
+        @if (Model.Status == ExamAttemptStatus.Expired)
+        {
+            <p class="text-danger mb-0">The time limit was passed before the exam was submitted.</p>
+        }
+    </div>
+</div>
+@for (var i = 0; i < Model.Questions.Count; i++)
+{
+    var question = Model.Questions[i];
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between gap-2">
+                <h2 class="h6">@(i + 1). @question.Body</h2>
+                <span class="badge align-self-start @(question.IsCorrect ? "text-bg-success" : "text-bg-danger")">@question.MarkObtained / @question.Mark</span>
+            </div>
+            <ul class="list-group">
+                @foreach (var answer in question.Answers)
+                {
+                    var chosen = answer.Id == question.SelectedAnswerId;
+                    <li class="list-group-item @(answer.IsCorrect ? "answer-correct" : chosen ? "answer-wrong" : "")">
+                        @answer.Text
+                        @if (chosen) { <small class="fw-semibold">(your answer)</small> }
+                        @if (answer.IsCorrect) { <i class="bi bi-check-lg" aria-label="correct answer"></i> }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}

@@ -1,0 +1,66 @@
+@model ExamDetails
+@{
+    ViewData["Title"] = Model.Title;
+}
+@section Actions {
+    <form asp-action="SetOpen" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" name="isOpen" value="@(Model.IsOpen ? "false" : "true")" />
+        <button class="btn @(Model.IsOpen ? "btn-warning" : "btn-success")">@(Model.IsOpen ? "Close exam" : "Open exam")</button>
+    </form>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete this exam with its questions and results?">
+        <button class="btn btn-outline-danger">Delete</button>
+    </form>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+}
+<p class="text-body-secondary">
+    @Model.CourseName &middot; @Model.TeacherName &middot; @Model.DurationMinutes minutes &middot;
+    <span class="badge @(Model.IsOpen ? "text-bg-success" : "text-bg-secondary")">@(Model.IsOpen ? "Open" : "Closed")</span>
+</p>
+@if (Model.IsLocked)
+{
+    <div class="alert alert-info">Students already started this exam, so the questions are locked.</div>
+}
+else
+{
+    <a class="btn btn-primary mb-3" asp-controller="Question" asp-action="Create" asp-route-examId="@Model.Id">
+        <i class="bi bi-plus-lg"></i> Add question
+    </a>
+}
+@if (Model.Questions.Count == 0)
+{
+    <partial name="Components/_EmptyState" model="@("No questions yet.")" />
+}
+@for (var i = 0; i < Model.Questions.Count; i++)
+{
+    var question = Model.Questions[i];
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between gap-2">
+                <h2 class="h6">@(i + 1). @question.Body</h2>
+                <span class="badge text-bg-secondary align-self-start">@question.Mark marks</span>
+            </div>
+            <ul class="list-group mb-2">
+                @foreach (var answer in question.Answers)
+                {
+                    <li class="list-group-item @(answer.IsCorrect ? "answer-correct" : "")">
+                        @answer.Text @if (answer.IsCorrect) { <i class="bi bi-check-lg" aria-label="correct"></i> }
+                    </li>
+                }
+            </ul>
+            @if (!Model.IsLocked)
+            {
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Question" asp-action="Edit" asp-route-id="@question.Id">Edit</a>
+                <form class="d-inline" asp-controller="Question" asp-action="Delete" asp-route-id="@question.Id" asp-route-examId="@Model.Id"
+                      method="post" data-confirm="Delete this question?">
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+<div class="card">
+    <div class="card-body">
+        <h2 class="h6">Results</h2>
+        <partial name="_AttemptTable" model="Model.Attempts" />
+    </div>
+</div>

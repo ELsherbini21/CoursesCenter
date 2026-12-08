@@ -1,0 +1,30 @@
+@{
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var links = new (string Controller, string Text, string Icon, bool Show)[]
+    {
+        ("Home", "Dashboard", "bi-speedometer2", true),
+        ("Course", "Courses", "bi-journal-bookmark", true),
+        ("Student", "Students", "bi-mortarboard", isAdmin),
+        ("Teacher", "Teachers", "bi-person-badge", isAdmin),
+        ("Exam", "Exams", "bi-card-checklist", true),
+        ("Chat", "Chat", "bi-chat-dots", true),
+        ("UserRole", "User roles", "bi-people", isAdmin),
+        ("Role", "Roles", "bi-shield-lock", isAdmin)
+    };
+}
+<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-mortarboard-fill"></i>
+        <span>Courses Center</span>
+        <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
+    </div>
+    <nav class="sidebar-nav">
+        @foreach (var link in links.Where(l => l.Show))
+        {
+            <a class="sidebar-link @(current == link.Controller ? "active" : "")" asp-controller="@link.Controller" asp-action="Index">
+                <i class="bi @link.Icon"></i> @link.Text
+            </a>
+        }
+    </nav>
+</aside>

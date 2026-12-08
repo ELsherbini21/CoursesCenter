@@ -1,0 +1,80 @@
+@model List<TeacherListItem>
+@{
+    ViewData["Title"] = "Teachers";
+    var courses = (List<Lookup>)ViewBag.Courses;
+    var unassigned = (List<UnassignedTeacher>)ViewBag.Unassigned;
+}
+@section Actions {
+    <input type="search" class="form-control w-auto" placeholder="Search..." data-table-search="#teachers" aria-label="Search teachers" />
+}
+@if (unassigned.Count > 0)
+{
+    <div class="card mb-3 border-warning">
+        <div class="card-body">
+            <h2 class="h6">Teachers waiting for a course</h2>
+            @foreach (var user in unassigned)
+            {
+                <form asp-action="Assign" method="post" class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <input type="hidden" name="userId" value="@user.UserId" />
+                    <span class="me-auto">@user.FullName <small class="text-body-secondary">@user.Email</small></span>
+                    <select class="form-select w-auto" name="courseId" required aria-label="Course for @user.FullName">
+                        <option value="">Choose a course...</option>
+                        @foreach (var course in courses)
+                        {
+                            <option value="@course.Id">@course.Name</option>
+                        }
+                    </select>
+                    <button class="btn btn-primary">Assign</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+@if (Model.Count == 0)
+{
+    <partial name="Components/_EmptyState" model="@("No teachers with a course yet.")" />
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="teachers">
+                <thead>
+                    <tr><th>Teacher</th><th>Phone</th><th>Course</th><th>Students</th><th>Exams</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var teacher in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @Html.Avatar(teacher.FullName, teacher.PictureUrl)
+                                    <div><div class="fw-semibold">@teacher.FullName</div><small class="text-body-secondary">@teacher.Email</small></div>
+                                </div>
+                            </td>
+                            <td>@teacher.Phone</td>
+                            <td>
+                                <form asp-action="ChangeCourse" asp-route-id="@teacher.Id" method="post">
+                                    <select class="form-select form-select-sm" name="courseId" data-submit-on-change aria-label="Course of @teacher.FullName">
+                                        @foreach (var course in courses)
+                                        {
+                                            <option value="@course.Id" selected="@(course.Id == teacher.CourseId)">@course.Name</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                            <td>@teacher.StudentCount</td>
+                            <td>@teacher.ExamCount</td>
+                            <td class="text-end">
+                                <form asp-action="Delete" asp-route-id="@teacher.Id" method="post"
+                                      data-confirm="Remove @teacher.FullName from teaching? The login account stays.">
+                                    <button class="btn btn-sm btn-outline-danger" aria-label="Remove"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
