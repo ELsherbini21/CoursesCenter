@@ -994,8 +994,7 @@
                                 {
                                     <!-- Student has already taken this exam -->
                                     <a asp-controller="Student" asp-action="ExamResults"
-                                       asp-route-examId="@exam.Id"
-                                       asp-route-studentExamId="@existingSubmission.Id"
+                                       asp-route-id="@existingSubmission.Id"
                                        class="exam-action-btn btn-view-results">
                                         <i class="bi bi-bar-chart"></i>
                                         View Results
@@ -1106,7 +1105,9 @@
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
                     <i class="bi bi-x-circle me-2"></i>Cancel
                 </button>
-                <a href="#" id="modalStartExamBtn" class="btn btn-success rounded-pill px-4">
+                <a id="modalStartExamBtn"
+                   href="#"
+                   class="btn btn-success rounded-pill px-4">
                     <i class="bi bi-play-fill me-2"></i>Start Exam Now
                 </a>
             </div>
@@ -1202,7 +1203,7 @@
             $('#modalQuestionCount').text(questionCount);
 
             // Set the start exam link
-            $('#modalStartExamBtn').attr('href', `/Student/StartExam?examId=${examId}`);
+           $('#modalStartExamBtn').attr('href', `/Student/StartExam/${examId}`);
 
             // Show modal
             startExamModal.show();

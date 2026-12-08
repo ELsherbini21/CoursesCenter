@@ -15,7 +15,7 @@ namespace Courses.BussinessLogicLayer.Repos
         public GenericRepo(AppDbContext appDbContext)
         {
             this._appDbContext = appDbContext;
-            _dbSet = appDbContext.Set<T>();
+            this._dbSet = appDbContext.Set<T>();
         }
 
         public IEnumerable<T> GetAll() => _appDbContext.Set<T>().ToList();

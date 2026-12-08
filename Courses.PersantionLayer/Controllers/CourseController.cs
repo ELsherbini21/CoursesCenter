@@ -1,8 +1,10 @@
 ﻿using Courses.BussinessLogicLayer.Interfaces;
+using Courses.BussinessLogicLayer.Repos;
 using Courses.DataAccessLayer.Models;
 using Dummy.PersentLayer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NuGet.DependencyResolver;
 
 namespace Dummy.PersentLayer.Controllers
 {
@@ -132,6 +134,11 @@ namespace Dummy.PersentLayer.Controllers
                 {
                     return Json(new { success = false, message = $"Course with ID {id} not found." });
                 }
+
+                var checkIfCoursesHasTeacher = _unitOfWork.Repo<Teacher>().GetAll().Where(crs => crs.Id == course.Id).Count();
+
+                if (checkIfCoursesHasTeacher > 0)
+                    return Json(new { success = false, message = "sorry you can't delete this course , becasue it has teachers" });
 
                 _unitOfWork.Repo<Course>().Delete(course);
                 _unitOfWork.Commit();

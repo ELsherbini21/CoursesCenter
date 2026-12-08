@@ -53,28 +53,28 @@ namespace Dummy.PersentLayer.Controllers
 
         #endregion
 
-        #region Delete
-        [HttpPost]
-        public async Task<IActionResult> ConfirmDelete(int id)
-        {
-            var teacherToDelete = unitOfWork.Repo<Teacher>().GetById(id);
+        //#region Delete
+        //[HttpPost]
+        //public async Task<IActionResult> ConfirmDelete(int id)
+        //{
+        //    var teacherToDelete = unitOfWork.Repo<Teacher>().GetById(id);
 
-            if (teacherToDelete == null)
-                return Json(new { success = false, message = "Teacher not found." });
+        //    if (teacherToDelete == null)
+        //        return Json(new { success = false, message = "Teacher not found." });
 
-            var appUserId = teacherToDelete.AppUserId;
+        //    var appUserId = teacherToDelete.AppUserId;
 
-            var gettingUser = await userManager.FindByIdAsync(appUserId);
+        //    var gettingUser = await userManager.FindByIdAsync(appUserId);
 
-            unitOfWork.Repo<Teacher>().Delete(teacherToDelete);
+        //    unitOfWork.Repo<Teacher>().Delete(teacherToDelete);
 
-            unitOfWork.Commit();
+        //    unitOfWork.Commit();
 
-            await userManager.DeleteAsync(gettingUser);
+        //    await userManager.DeleteAsync(gettingUser);
 
-            return Json(new { success = true, message = "Teacher deleted successfully." });
-        }
-        #endregion
+        //    return Json(new { success = true, message = "Teacher deleted successfully." });
+        //}
+        //#endregion
 
         [HttpPost]
         // Add these methods to your TeacherController
@@ -125,16 +125,13 @@ namespace Dummy.PersentLayer.Controllers
             if (teacher == null)
                 return Json(new { success = false, message = "sorry you can't delete this teacher " });
 
-            unitOfWork.Repo<Teacher>().Delete(teacher);
-
             var teacherGroup = unitOfWork.Repo<Group>().GetAll().First(g => g.TeacherId == id);
 
             var usersInThisGroup = unitOfWork.Repo<UserInGroup>().GetAll().Where(g => g.GroupId == teacherGroup.Id);
 
             foreach (var item in usersInThisGroup)
-            {
+
                 unitOfWork.Repo<UserInGroup>().Delete(item);
-            }
 
             var groupOfThisTeacher = unitOfWork.Repo<Group>().GetAll().Where(g => g.TeacherId == id);
 
@@ -143,6 +140,13 @@ namespace Dummy.PersentLayer.Controllers
                 foreach (var item in groupOfThisTeacher)
                     unitOfWork.Repo<Group>().Delete(item);
             }
+
+            var checkIfUserHasStudents = unitOfWork.Repo<StudentsTeachers>().GetAll().Where(st => st.TeacherId == teacher.Id).Count();
+
+            if (checkIfUserHasStudents > 0)
+                return Json(new { success = false, message = "sorry you can't delete this teacher , becasue it has student " });
+
+                unitOfWork.Repo<Teacher>().Delete(teacher);
 
             unitOfWork.Commit();
 

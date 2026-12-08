@@ -1,4 +1,5 @@
 ﻿using Courses.BussinessLogicLayer.Interfaces;
+using Courses.BussinessLogicLayer.Repos;
 using Courses.DataAccessLayer.Models;
 using Courses.DataAccessLayer.Models.ChatModels;
 using Courses.PersantionLayer.Helper;
@@ -120,30 +121,54 @@ namespace Dummy.PersentLayer.Controllers
             return RedirectToAction("Index");
         }
 
-        #endregion 
+        #endregion
 
-        #region Delete
+
+
+        #region Delete Student
 
         [HttpPost]
         public async Task<IActionResult> ConfirmDelete(int id)
         {
-            var studentToDelete = unitOfWork.Repo<Student>().GetById(id);
+            var student = unitOfWork.Repo<Student>()
+                .GetAll()
+                .FirstOrDefault(s => s.Id == id);
 
-            if (studentToDelete == null)
-
+            if (student == null)
                 return Json(new { success = false, message = "Student not found." });
 
-            var appUserId = studentToDelete.AppUserId;
+            try
+            {
+                // Remove all course relations first
+                foreach (var course in student.StudentsCuorses.ToList())
+                {
+                    await RemoveStudentCourseRelationsAsync(course);
+                }
 
-            var gettingUser = await userManager.FindByIdAsync(appUserId);
+                unitOfWork.Repo<Student>().Delete(student);
 
-            unitOfWork.Repo<Student>().Delete(studentToDelete);
+                unitOfWork.Commit();
 
-            unitOfWork.Commit();
+                var user = await userManager.FindByIdAsync(student.AppUserId);
 
-            return Json(new { success = true, message = $"{gettingUser.FirstName} {gettingUser.LastName} deleted successfully." });
+                return Json(new
+                {
+                    success = true,
+                    message = $"{user?.FirstName} {user?.LastName} deleted successfully."
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Error deleting student."
+                });
+            }
         }
+
         #endregion
+
 
         #region Details
 
@@ -256,8 +281,19 @@ namespace Dummy.PersentLayer.Controllers
             var gettingUserIdOfStudent = unitOfWork.Repo<Student>().GetById(Id).AppUserId;
 
             if (gettingGroup != null)
-                unitOfWork.Repo<UserInGroup>().Add(new UserInGroup() { GroupId = gettingGroup.Id, AppUserId = gettingUserIdOfStudent });
+            {
+                var existingUserInGroup = unitOfWork.Repo<UserInGroup>().GetAll()
+                 .FirstOrDefault(u => u.GroupId == gettingGroup.Id && u.AppUserId == gettingUserIdOfStudent);
 
+                if (existingUserInGroup == null)
+                {
+                    unitOfWork.Repo<UserInGroup>().Add(new UserInGroup
+                    {
+                        GroupId = gettingGroup.Id,
+                        AppUserId = gettingUserIdOfStudent
+                    });
+                }
+            }
             unitOfWork.Commit();
 
             return RedirectToAction("Details", new
@@ -342,88 +378,32 @@ namespace Dummy.PersentLayer.Controllers
         // Change the return type and method verb/name for clarity, and consider adding [ValidateAntiForgeryToken]
         [HttpDelete]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteStudentCourse(int id)
+        public async Task<IActionResult> DeleteStudentCourse(int id)
         {
-            // 1. Retrieve the StudentCourse entry
-            var courseEntry = unitOfWork.Repo<StudentsCuorses>().GetById(id);
+            var courseEntry = unitOfWork.Repo<StudentsCuorses>()
+                .GetAll()
+                .FirstOrDefault(sc => sc.Id == id);
 
             if (courseEntry == null)
-            {
                 return NotFound();
-            }
 
             try
             {
-                // -----------------------------------------------------------
-                // Step A: Delete the Student-Course Link
-                // -----------------------------------------------------------
-                unitOfWork.Repo<StudentsCuorses>().Delete(courseEntry);
+                await RemoveStudentCourseRelationsAsync(courseEntry);
 
-
-                // -----------------------------------------------------------
-                // Step B: Find and Delete the Student-Teacher Link
-                // -----------------------------------------------------------
-
-                // 1. Find the Teacher ID for this specific Course
-                // (Assuming a course usually has one main teacher, but we handle list just in case)
-                var teacherId = unitOfWork.Repo<Teacher>()
-                                          .GetAll()
-                                          .Where(t => t.CourseId == courseEntry.CourseId)
-                                          .Select(t => t.Id)
-                                          .FirstOrDefault();
-
-                if (teacherId != 0) // Ensure a teacher was found
-                {
-                    // 2. Find the specific Student-Teacher relationship entity
-                    // We search for the row that matches both the Student AND the Teacher
-                    var studentTeacherEntry = unitOfWork.Repo<StudentsTeachers>()
-                                                        .GetAll()
-                                                        .FirstOrDefault(st => st.StudentId == courseEntry.StudentId
-                                                                           && st.TeacherId == teacherId);
-
-                    // 3. Delete it if it exists
-                    if (studentTeacherEntry != null)
-                    {
-                        unitOfWork.Repo<StudentsTeachers>().Delete(studentTeacherEntry);
-                    }
-                }
-
-
-                // -----------------------------------------------------------
-                // Step C: Delete the User from Group (SignalR/Chat Group?)
-                // -----------------------------------------------------------
-
-                // 1. Get the Student entity to find their AppUserId
-                var studentEntity = unitOfWork.Repo<Student>().GetById(courseEntry.StudentId);
-
-                if (studentEntity != null)
-                {
-                    // 2. Find the UserInGroup entry
-                    // Changed .First() to .FirstOrDefault() to prevent crash if group entry is missing
-                    var userInGroupToDelete = unitOfWork.Repo<UserInGroup>()
-                                                        .GetAll()
-                                                        .FirstOrDefault(s => s.AppUserId == studentEntity.AppUserId);
-
-                    if (userInGroupToDelete != null)
-                    {
-                        unitOfWork.Repo<UserInGroup>().Delete(userInGroupToDelete);
-                    }
-                }
-
-                // -----------------------------------------------------------
-                // Step D: Commit Transaction
-                // -----------------------------------------------------------
-                unitOfWork.Commit();
+                 unitOfWork.Commit();
 
                 return NoContent();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // Ideally: _logger.LogError(ex, "Error deleting student course {Id}", id);
-                return StatusCode(500, new { success = false, message = "An error occurred during deletion." });
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "An error occurred during deletion."
+                });
             }
         }
-
 
         [HttpPost]
         public async Task<IActionResult> AddUserAsStudent(string userId)
@@ -572,7 +552,7 @@ namespace Dummy.PersentLayer.Controllers
                 if (existingSubmission != null)
                 {
                     TempData["ErrorMessage"] = "You have already submitted this exam.";
-                    return RedirectToAction("ExamResults", new { studentExamId = existingSubmission.Id });
+                    return RedirectToAction("ExamResults", new { id = existingSubmission.Id });
                 }
 
                 // Load questions with answers
@@ -672,7 +652,7 @@ namespace Dummy.PersentLayer.Controllers
                 unitOfWork.Commit();
 
                 TempData["SubmissionSuccess"] = true;
-                return RedirectToAction("ExamResults", new { studentExamId = studentExam.Id });
+                return RedirectToAction("ExamResults", new { id = studentExam.Id });
             }
             catch (Exception ex)
             {
@@ -695,6 +675,7 @@ namespace Dummy.PersentLayer.Controllers
         }
 
         // In your StudentController, add this to ExamResults action
+        [Route("Exams/ExamResults/{id}")]
         [HttpGet]
         public async Task<IActionResult> ExamResults(int id)  // id => studentExamId
         {
@@ -810,6 +791,46 @@ namespace Dummy.PersentLayer.Controllers
             return "F";
         }
 
+
+        private async Task RemoveStudentCourseRelationsAsync(StudentsCuorses courseEntry)
+        {
+            // Step 1: Remove Student-Course
+            unitOfWork.Repo<StudentsCuorses>().Delete(courseEntry);
+
+            // Step 2: Remove Student-Teacher relation (if exists)
+            var teacherId = unitOfWork.Repo<Teacher>()
+                .GetAll()
+                .Where(t => t.CourseId == courseEntry.CourseId)
+                .Select(t => t.Id)
+                .FirstOrDefault();
+
+            if (teacherId != 0)
+            {
+                var studentTeacher = unitOfWork.Repo<StudentsTeachers>()
+                    .GetAll()
+                    .FirstOrDefault(st =>
+                        st.StudentId == courseEntry.StudentId &&
+                        st.TeacherId == teacherId);
+
+                if (studentTeacher != null)
+                    unitOfWork.Repo<StudentsTeachers>().Delete(studentTeacher);
+            }
+
+            // Step 3: Remove from Group (if exists)
+            var student = unitOfWork.Repo<Student>()
+                .GetAll()
+                .FirstOrDefault(s => s.Id == courseEntry.StudentId);
+
+            if (student != null)
+            {
+                var userInGroup = unitOfWork.Repo<UserInGroup>()
+                    .GetAllIncluding()
+                    .FirstOrDefault(u => u.AppUserId == student.AppUserId);
+
+                if (userInGroup != null)
+                    unitOfWork.Repo<UserInGroup>().Delete(userInGroup);
+            }
+        }
 
     }
 }

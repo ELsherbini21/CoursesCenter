@@ -311,7 +311,8 @@ namespace Dummy.NewProject.Controllers
             // 4. Conditional Course Data Loading
             if (roleName.Equals("Teacher", StringComparison.OrdinalIgnoreCase))
             {
-                var teacher = unitOfWork.Repo<Teacher>().GetAll().First(teacher => teacher.AppUserId == userIdToLoad);
+                var teacher = unitOfWork.Repo<Teacher>().GetAll().FirstOrDefault(teacher => teacher.AppUserId == userIdToLoad);
+
 
                 // Load the single Taught Course
                 if (teacher.CourseId != 0)
@@ -467,17 +468,17 @@ namespace Dummy.NewProject.Controllers
                 AppUser user = await userManager.FindByIdAsync(userId);
 
 
-                user.FirstName = lastName;
+                user.LastName = lastName;
 
                 var result = await userManager.UpdateAsync(user);
 
                 if (!result.Succeeded)
                 {
-                    return Json(new { success = false, message = "Failed to update first name. Please try again." });
+                    return Json(new { success = false, message = "Failed to update last name. Please try again." });
                 }
                 else
                 {
-                    return Json(new { success = true, message = "Success To Update First Name" });
+                    return Json(new { success = true, message = "Success To Update Last Name" });
 
                 }
             }
@@ -488,7 +489,6 @@ namespace Dummy.NewProject.Controllers
                 return Json(new { success = false, message = $"An error occurred during upload: {ex.Message}" });
             }
         }
-
 
         [Authorize]
         [HttpPost]

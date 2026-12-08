@@ -237,7 +237,7 @@ namespace Courses.DataAccessLayer.Migrations
 
                     b.HasIndex("MessageId");
 
-                    b.ToTable("FileAttachment");
+                    b.ToTable("FileAttachments");
                 });
 
             modelBuilder.Entity("Courses.DataAccessLayer.Models.ChatModels.Group", b =>
@@ -280,7 +280,7 @@ namespace Courses.DataAccessLayer.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Group");
+                    b.ToTable("Groups");
                 });
 
             modelBuilder.Entity("Courses.DataAccessLayer.Models.ChatModels.Message", b =>
@@ -408,7 +408,7 @@ namespace Courses.DataAccessLayer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("MessageReaction");
+                    b.ToTable("MessageReactions");
                 });
 
             modelBuilder.Entity("Courses.DataAccessLayer.Models.ChatModels.UserConnectionId", b =>
@@ -556,6 +556,9 @@ namespace Courses.DataAccessLayer.Migrations
                     b.Property<int>("TeacherId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("TeacherId1")
+                        .HasColumnType("int");
+
                     b.Property<int>("Time")
                         .HasColumnType("int");
 
@@ -568,6 +571,8 @@ namespace Courses.DataAccessLayer.Migrations
                     b.HasIndex("CourseId");
 
                     b.HasIndex("TeacherId");
+
+                    b.HasIndex("TeacherId1");
 
                     b.ToTable("Exams");
                 });
@@ -1086,10 +1091,14 @@ namespace Courses.DataAccessLayer.Migrations
                         .IsRequired();
 
                     b.HasOne("Courses.DataAccessLayer.Models.Teacher", "Teacher")
-                        .WithMany("Exams")
+                        .WithMany()
                         .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Courses.DataAccessLayer.Models.Teacher", null)
+                        .WithMany("Exams")
+                        .HasForeignKey("TeacherId1");
 
                     b.Navigation("Course");
 
